@@ -1,0 +1,353 @@
+---
+import { RELEASE } from '../config/release';
+---
+
+<div id="gui-stage" class="relative mx-auto max-w-[820px]">
+  <!-- #4 Sample File Chips (Click or Drag into Dropzone) -->
+  <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+    <span class="text-[length:var(--text-sm)] text-ink-muted">
+      Pick a sample file to test the desktop app in your browser.
+    </span>
+    <div class="flex flex-wrap items-center gap-2" id="sample-chips">
+      <button
+        type="button"
+        draggable="true"
+        data-sample-file="passport.pdf"
+        data-sample-size="1.8 MB"
+        data-sample-type="PDF Document"
+        class="sample-chip group inline-flex cursor-pointer items-center gap-2 rounded-[4px] border border-hairline bg-elevated px-3 py-1.5 font-mono text-[length:var(--text-sm)] text-ink-secondary transition-colors duration-150 hover:border-accent/70 hover:text-ink"
+      >
+        <span class="h-1.5 w-1.5 rounded-full bg-rose"></span>
+        <span>passport.pdf</span>
+      </button>
+      <button
+        type="button"
+        draggable="true"
+        data-sample-file="family-photo.png"
+        data-sample-size="4.2 MB"
+        data-sample-type="PNG Image"
+        class="sample-chip group inline-flex cursor-pointer items-center gap-2 rounded-[4px] border border-hairline bg-elevated px-3 py-1.5 font-mono text-[length:var(--text-sm)] text-ink-secondary transition-colors duration-150 hover:border-accent/70 hover:text-ink"
+      >
+        <span class="h-1.5 w-1.5 rounded-full bg-accent"></span>
+        <span>family-photo.png</span>
+      </button>
+      <button
+        type="button"
+        draggable="true"
+        data-sample-file="backup-keys.txt"
+        data-sample-size="12 KB"
+        data-sample-type="Plain Text"
+        class="sample-chip group inline-flex cursor-pointer items-center gap-2 rounded-[4px] border border-hairline bg-elevated px-3 py-1.5 font-mono text-[length:var(--text-sm)] text-ink-secondary transition-colors duration-150 hover:border-accent/70 hover:text-ink"
+      >
+        <span class="h-1.5 w-1.5 rounded-full bg-emerald"></span>
+        <span>backup-keys.txt</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- #4 Cursor-Tracked 1px Specular Beam Frame around #1 malaka-desktop Window -->
+  <div id="beam-window" class="beam-frame shadow-[0_24px_80px_rgba(0,0,0,0.65)]">
+    <!-- Native GPUI Window Titlebar -->
+    <div
+      class="flex flex-wrap items-center justify-between gap-2 border-b border-hairline bg-canvas/70 px-3.5 py-3 sm:px-4"
+    >
+      <span class="whitespace-nowrap font-mono text-[length:var(--text-sm)] text-ink-muted">
+        malaka-desktop
+      </span>
+
+      <!-- Connected Segmented Mode Switcher (Encrypt | Decrypt | Inspect) -->
+      <div
+        class="relative grid grid-cols-3 rounded-[4px] border border-hairline bg-canvas p-0.5 text-[length:var(--text-sm)]"
+        id="sim-tabs"
+      >
+        <button
+          type="button"
+          data-sim-tab="encrypt"
+          class="sim-tab cursor-pointer whitespace-nowrap rounded-[3px] bg-surface px-2.5 py-1 font-medium text-ink transition-colors duration-150 sm:px-3"
+        >
+          Encrypt
+        </button>
+        <button
+          type="button"
+          data-sim-tab="decrypt"
+          class="sim-tab cursor-pointer whitespace-nowrap rounded-[3px] px-2.5 py-1 font-medium text-ink-muted transition-colors duration-150 hover:text-ink sm:px-3"
+        >
+          Decrypt
+        </button>
+        <button
+          type="button"
+          data-sim-tab="inspect"
+          class="sim-tab cursor-pointer whitespace-nowrap rounded-[3px] px-2.5 py-1 font-medium text-ink-muted transition-colors duration-150 hover:text-ink sm:px-3"
+        >
+          Inspect
+        </button>
+      </div>
+
+      <span class="hidden font-mono text-[length:var(--text-sm)] text-ink-muted sm:inline tabular-nums">
+        {RELEASE.version}
+      </span>
+    </div>
+
+    <!-- Window Body -->
+    <div class="relative min-h-[370px] p-5 sm:p-7">
+      <!-- ENCRYPT PANEL -->
+      <div id="panel-encrypt" class="space-y-5">
+        <!-- Dropzone -->
+        <div
+          id="sim-dropzone"
+          class="relative flex items-center justify-between gap-4 rounded-[4px] border border-dashed border-hairline-strong bg-surface/65 px-4 py-4 transition-colors duration-150"
+        >
+          <div class="flex min-w-0 items-center gap-3.5">
+            <div
+              id="sim-file-icon"
+              class="flex h-10 w-10 shrink-0 items-center justify-center rounded-[4px] border border-hairline bg-canvas font-mono text-[length:var(--text-sm)] text-accent"
+            >
+              PDF
+            </div>
+            <div class="min-w-0">
+              <div
+                id="sim-file-name"
+                class="truncate font-mono text-[length:var(--text-body)] font-medium text-ink"
+              >
+                passport.pdf
+              </div>
+              <div
+                id="sim-file-meta"
+                class="text-[length:var(--text-sm)] text-ink-muted tabular-nums"
+              >
+                1.8 MB · Original file stays untouched
+              </div>
+            </div>
+          </div>
+
+          <div class="hidden shrink-0 text-right sm:block">
+            <div class="font-mono text-[length:var(--text-sm)] text-ink-muted">Output</div>
+            <div
+              id="sim-output-preview"
+              class="font-mono text-[length:var(--text-sm)] text-emerald"
+            >
+              passport.mlk
+            </div>
+          </div>
+        </div>
+
+        <!-- #6 Kinetic Passphrase Input + Live Strength Meter -->
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between text-[length:var(--text-sm)]">
+            <label for="sim-passphrase" class="font-medium text-ink">Passphrase</label>
+            <span class="font-mono text-ink-muted">Argon2id · 64 MiB</span>
+          </div>
+
+          <div class="relative flex items-center">
+            <input
+              id="sim-passphrase"
+              type="password"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="Type any passphrase to test strength..."
+              value="correct-horse-battery-99"
+              class="w-full rounded-[4px] border border-hairline bg-canvas px-3.5 py-2.5 pr-16 font-mono text-[length:var(--text-body)] text-ink placeholder:text-ink-muted focus:border-accent focus:outline-none"
+            />
+            <button
+              type="button"
+              id="sim-toggle-mask"
+              class="absolute right-2 cursor-pointer rounded-[3px] px-2 py-1 font-mono text-[length:var(--text-sm)] text-ink-muted transition-colors duration-150 hover:bg-surface hover:text-ink"
+            >
+              Show
+            </button>
+          </div>
+
+          <!-- 4-Segment Kinetic Strength Bar -->
+          <div class="grid grid-cols-4 gap-1.5 pt-0.5" id="strength-bars">
+            <div class="h-1 rounded-[2px] bg-hairline transition-colors duration-200" data-seg="1"></div>
+            <div class="h-1 rounded-[2px] bg-hairline transition-colors duration-200" data-seg="2"></div>
+            <div class="h-1 rounded-[2px] bg-hairline transition-colors duration-200" data-seg="3"></div>
+            <div class="h-1 rounded-[2px] bg-hairline transition-colors duration-200" data-seg="4"></div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 text-[length:var(--text-sm)]">
+            <span id="strength-label" class="font-medium text-emerald">Strong passphrase</span>
+            <span id="strength-crack" class="font-mono text-ink-muted tabular-nums">
+              Offline crack time, centuries
+            </span>
+          </div>
+        </div>
+
+        <!-- Lock Action Bar / Progress -->
+        <div class="pt-1">
+          <button
+            type="button"
+            id="sim-lock-btn"
+            class="relative flex w-full cursor-pointer items-center justify-center gap-2 overflow-hidden rounded-[4px] border border-hairline-strong bg-surface px-5 py-3 text-[length:var(--text-body)] font-medium text-ink transition-colors duration-150 hover:border-accent hover:bg-surface/80 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            <span id="sim-lock-btn-text">Lock file</span>
+            <span
+              id="sim-lock-sweep"
+              class="argon-sweep pointer-events-none absolute inset-y-0 left-0 hidden w-1/2 bg-gradient-to-r from-transparent via-white/15 to-transparent"
+            ></span>
+          </button>
+
+          <!-- Progress Readout (visible while locking) -->
+          <div id="sim-progress-wrap" class="mt-3 hidden space-y-1.5">
+            <div class="h-1 w-full overflow-hidden rounded-[2px] bg-hairline">
+              <div
+                id="sim-progress-bar"
+                class="h-full w-0 bg-accent transition-[width] duration-150"
+              ></div>
+            </div>
+            <div class="flex justify-between font-mono text-[length:var(--text-sm)] text-ink-muted tabular-nums">
+              <span id="sim-progress-stage">Deriving key with Argon2id (64 MiB)...</span>
+              <span id="sim-progress-pct">0%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Authentic "Original Untouched" Completion Banner -->
+        <div
+          id="sim-lock-result"
+          class="hidden rounded-[4px] border border-emerald/35 bg-emerald/8 p-4"
+        >
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div class="space-y-1">
+              <div class="flex items-center gap-2 text-[length:var(--text-body)] font-medium text-ink">
+                <span class="h-2 w-2 rounded-full bg-emerald"></span>
+                <span>Locked to <span id="sim-result-mlk" class="font-mono text-emerald">passport.mlk</span></span>
+              </div>
+              <p class="text-[length:var(--text-sm)] text-ink-secondary">
+                Malaka encrypted the original extension inside Chunk 0.
+                <span id="sim-result-orig" class="font-mono text-ink">passport.pdf</span> remains in its folder.
+              </p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button
+                type="button"
+                id="sim-goto-inspect"
+                class="cursor-pointer rounded-[4px] border border-hairline-strong bg-surface px-3 py-1.5 text-[length:var(--text-sm)] font-medium text-ink transition-colors duration-150 hover:border-accent"
+              >
+                Inspect header
+              </button>
+              <button
+                type="button"
+                id="sim-goto-decrypt"
+                class="cursor-pointer rounded-[4px] border border-hairline-strong bg-canvas px-3 py-1.5 text-[length:var(--text-sm)] font-medium text-ink-secondary transition-colors duration-150 hover:text-ink"
+              >
+                Unlock
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- DECRYPT PANEL -->
+      <div id="panel-decrypt" class="hidden space-y-5">
+        <div class="flex items-center justify-between gap-4 rounded-[4px] border border-hairline bg-surface/65 px-4 py-4">
+          <div class="flex min-w-0 items-center gap-3.5">
+            <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-[4px] border border-emerald/40 bg-canvas font-mono text-[length:var(--text-sm)] text-emerald">
+              MLK
+            </div>
+            <div class="min-w-0">
+              <div id="decrypt-file-name" class="truncate font-mono text-[length:var(--text-body)] font-medium text-ink">
+                passport.mlk
+              </div>
+              <div class="text-[length:var(--text-sm)] text-ink-muted">
+                Header inspected pre-unlock · Key type detected
+              </div>
+            </div>
+          </div>
+          <span class="shrink-0 rounded-[3px] border border-accent/40 bg-accent/12 px-2.5 py-1 font-mono text-[length:var(--text-sm)] text-accent">
+            Passphrase
+          </span>
+        </div>
+
+        <div class="space-y-2">
+          <div class="flex items-center justify-between text-[length:var(--text-sm)]">
+            <label for="decrypt-passphrase" class="font-medium text-ink">Enter passphrase</label>
+            <button
+              type="button"
+              id="decrypt-autofill"
+              class="cursor-pointer font-mono text-accent transition-colors duration-150 hover:text-accent-hover"
+            >
+              Use locked passphrase
+            </button>
+          </div>
+          <input
+            id="decrypt-passphrase"
+            type="password"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="Enter the passphrase used to lock this file..."
+            class="w-full rounded-[4px] border border-hairline bg-canvas px-3.5 py-2.5 font-mono text-[length:var(--text-body)] text-ink placeholder:text-ink-muted focus:border-accent focus:outline-none"
+          />
+        </div>
+
+        <button
+          type="button"
+          id="sim-unlock-btn"
+          class="w-full cursor-pointer rounded-[4px] border border-hairline-strong bg-surface px-5 py-3 text-[length:var(--text-body)] font-medium text-ink transition-colors duration-150 hover:border-accent hover:bg-surface/80"
+        >
+          Verify and unlock file
+        </button>
+
+        <div id="decrypt-feedback" class="hidden rounded-[4px] border p-4 text-[length:var(--text-sm)]"></div>
+      </div>
+
+      <!-- INSPECT PANEL -->
+      <div id="panel-inspect" class="hidden space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-hairline pb-4">
+          <div>
+            <div id="inspect-file-name" class="font-mono text-[length:var(--text-body)] font-medium text-ink">
+              passport.mlk
+            </div>
+            <div class="text-[length:var(--text-sm)] text-ink-muted">
+              56-byte unencrypted header · Bound as AEAD AAD on every 64 KiB chunk
+            </div>
+          </div>
+          <span class="font-mono text-[length:var(--text-sm)] text-emerald">
+            0 bytes sent · Local only
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 gap-px overflow-hidden rounded-[4px] border border-hairline bg-hairline sm:grid-cols-2">
+          <div class="bg-canvas px-4 py-3">
+            <div class="text-[length:var(--text-sm)] text-ink-muted">Magic &amp; Format</div>
+            <div class="mt-0.5 font-mono text-[length:var(--text-sm)] text-ink tabular-nums">
+              MLK\0 (4D 4C 4B 00) · v1
+            </div>
+          </div>
+          <div class="bg-canvas px-4 py-3">
+            <div class="text-[length:var(--text-sm)] text-ink-muted">Auth Mode (byte 5)</div>
+            <div class="mt-0.5 font-mono text-[length:var(--text-sm)] text-accent">
+              0x01 Passphrase
+            </div>
+          </div>
+          <div class="bg-canvas px-4 py-3">
+            <div class="text-[length:var(--text-sm)] text-ink-muted">AEAD Cipher</div>
+            <div class="mt-0.5 font-mono text-[length:var(--text-sm)] text-ink">
+              XChaCha20-Poly1305 (256-bit)
+            </div>
+          </div>
+          <div class="bg-canvas px-4 py-3">
+            <div class="text-[length:var(--text-sm)] text-ink-muted">Key Derivation</div>
+            <div class="mt-0.5 font-mono text-[length:var(--text-sm)] text-ink tabular-nums">
+              Argon2id · 64 MiB · t=3 · p=4
+            </div>
+          </div>
+          <div class="bg-canvas px-4 py-3">
+            <div class="text-[length:var(--text-sm)] text-ink-muted">Salt (16 bytes)</div>
+            <div id="inspect-salt" class="mt-0.5 truncate font-mono text-[length:var(--text-sm)] text-ink-secondary tabular-nums">
+              8f 4a 21 c9 7b 0e 53 d2 19 a6 f0 3c 84 6e 12 b7
+            </div>
+          </div>
+          <div class="bg-canvas px-4 py-3">
+            <div class="text-[length:var(--text-sm)] text-ink-muted">Original Filename</div>
+            <div class="mt-0.5 font-mono text-[length:var(--text-sm)] text-emerald">
+              Encrypted inside Chunk 0
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../scripts/gui-simulator.ts"></script>

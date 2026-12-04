@@ -1,0 +1,172 @@
+@import "tailwindcss";
+@source "../";
+
+@theme {
+  /* Malaka Dark-First Surface Hierarchy */
+  --color-canvas: #0b0d11;
+  --color-elevated: #13161d;
+  --color-surface: #1a1e28;
+  --color-hairline: #252a36;
+  --color-hairline-strong: #353c4e;
+
+  /* Primary & Semantic Accent Tokens */
+  --color-accent: #0090ff;
+  --color-accent-hover: #3b9eff;
+  --color-emerald: #10b981;
+  --color-amber: #f59e0b;
+  --color-rose: #f43f5e;
+
+  /* Typography Ink Hierarchy */
+  --color-ink: #f3f5f8;
+  --color-ink-secondary: #9ba3b4;
+  --color-ink-muted: #646d80;
+
+  /* Font Families (100% Self-Hosted) */
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Crisp Utilitarian Geometry (4px max) */
+  --radius-xs: 2px;
+  --radius-sm: 3px;
+  --radius-md: 4px;
+
+  /* Fluid Clamp Typography Scale */
+  --text-display: clamp(2.5rem, 6.2vw, 5rem);
+  --text-heading: clamp(1.75rem, 3.2vw, 2.75rem);
+  --text-body: clamp(0.95rem, 0.35vw + 0.88rem, 1.0625rem);
+  --text-sm: clamp(0.8125rem, 0.2vw + 0.78rem, 0.875rem);
+}
+
+@layer base {
+  html {
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    scroll-behavior: smooth;
+    color-scheme: dark;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    font-size: var(--text-body);
+    line-height: 1.55;
+    overflow-x: clip;
+  }
+
+  ::selection {
+    background-color: rgba(0, 144, 255, 0.28);
+    color: #ffffff;
+  }
+}
+
+/* Skip layout/paint for off-screen bands until scrolled near */
+.cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 700px;
+}
+
+/* Cursor-Tracked 1px Specular Border Beam */
+.beam-frame {
+  position: relative;
+  border-radius: 4px;
+  background: var(--color-elevated);
+  border: 1px solid var(--color-hairline);
+}
+
+.beam-frame::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: 4px;
+  padding: 1px;
+  background: radial-gradient(
+    320px circle at var(--beam-x, 50%) var(--beam-y, 0%),
+    rgba(0, 144, 255, 0.85),
+    rgba(59, 158, 255, 0.18) 38%,
+    transparent 65%
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  opacity: var(--beam-opacity, 0);
+  transition: opacity 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Tabular numeric alignment for sizes, crack times, hex headers */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Native <dialog> Download Overlay Transitions */
+dialog.download-dialog {
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--color-hairline-strong);
+  border-radius: 4px;
+  background-color: var(--color-elevated);
+  color: var(--color-ink);
+  width: min(640px, calc(100vw - 24px));
+  max-height: min(88dvh, 720px);
+  overflow: auto;
+  opacity: 0;
+  transform: translateY(10px) scale(0.985);
+  transition:
+    opacity 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    overlay 180ms allow-discrete,
+    display 180ms allow-discrete;
+}
+
+dialog.download-dialog[open] {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+@starting-style {
+  dialog.download-dialog[open] {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+}
+
+dialog.download-dialog::backdrop {
+  background-color: rgba(5, 7, 10, 0.72);
+  backdrop-filter: blur(6px);
+  opacity: 0;
+  transition:
+    opacity 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    overlay 180ms allow-discrete,
+    display 180ms allow-discrete;
+}
+
+dialog.download-dialog[open]::backdrop {
+  opacity: 1;
+}
+
+@starting-style {
+  dialog.download-dialog[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+/* Subtle Argon2id key-derivation pulse */
+@keyframes argon-sweep {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.argon-sweep {
+  animation: argon-sweep 850ms cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}

@@ -1,0 +1,310 @@
+---
+import { RELEASE } from '../config/release';
+---
+
+<section id="security" class="relative border-t border-hairline py-24 sm:py-32">
+  <div class="mx-auto max-w-6xl px-5 sm:px-8">
+    <div class="max-w-2xl">
+      <h2 class="text-[length:var(--text-heading)] font-semibold leading-[1.06] tracking-[-0.035em] text-ink">
+        Post-quantum ready
+      </h2>
+      <p class="mt-4 max-w-[54ch] text-[length:var(--text-body)] text-ink-secondary">
+        Malaka is built for a post-quantum world. It uses 256-bit symmetric encryption and
+        Argon2id with no RSA or elliptic-curve key exchange, so files you lock today stay
+        protected against future quantum computers.
+      </p>
+    </div>
+
+    <!-- ASYMMETRIC STRONG BENTO GRID -->
+    <div class="mt-14 grid grid-cols-1 gap-4 md:grid-cols-12">
+      <!-- TILE 1 (7 cols): Post-Quantum Symmetric Cryptography -->
+      <div
+        class="bento-card group relative overflow-hidden rounded-[4px] border border-hairline bg-elevated p-6 transition-colors duration-200 hover:border-hairline-strong sm:p-8 md:col-span-7"
+      >
+        <div
+          class="pointer-events-none absolute -top-20 -right-20 h-64 w-64 rounded-full opacity-20 blur-[80px] transition-opacity duration-300 group-hover:opacity-35"
+          style="background: radial-gradient(circle, var(--color-accent) 0%, transparent 70%);"
+        ></div>
+
+        <!-- Floating Crypto Matrix Visual -->
+        <div class="relative mb-8 overflow-hidden rounded-[4px] border border-hairline bg-canvas p-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div class="flex h-10 w-10 items-center justify-center rounded-[4px] border border-accent/40 bg-accent/12 text-accent">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                  <path
+                    d="M12 3l7 3v5c0 5-3.2 8.7-7 10-3.8-1.3-7-5-7-10V6l7-3z"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                    stroke-linejoin="round"
+                  />
+                  <path
+                    d="M9.5 12l1.8 1.8 3.7-3.8"
+                    stroke="#10b981"
+                    stroke-width="1.6"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </div>
+              <div>
+                <div class="font-mono text-[length:var(--text-body)] font-medium text-ink">
+                  XChaCha20-Poly1305
+                </div>
+                <div class="font-mono text-[length:var(--text-sm)] text-ink-muted tabular-nums">
+                  256-bit key · 192-bit nonce · Argon2id 64 MiB
+                </div>
+              </div>
+            </div>
+
+            <!-- Floating Quantum Margin Chip -->
+            <div class="rounded-[4px] border border-emerald/40 bg-emerald/10 px-3 py-1.5 font-mono text-[length:var(--text-sm)] text-emerald tabular-nums">
+              ~128-bit Grover margin
+            </div>
+          </div>
+
+          <!-- Visual Key Bit-Blocks -->
+          <div class="mt-5 grid grid-cols-4 gap-2 sm:grid-cols-8">
+            <div class="rounded-[3px] border border-hairline bg-surface/80 py-2 text-center font-mono text-[11px] text-accent tabular-nums">4D4C</div>
+            <div class="rounded-[3px] border border-hairline bg-surface/80 py-2 text-center font-mono text-[11px] text-ink-secondary tabular-nums">9F2A</div>
+            <div class="rounded-[3px] border border-hairline bg-surface/80 py-2 text-center font-mono text-[11px] text-ink-secondary tabular-nums">C810</div>
+            <div class="rounded-[3px] border border-hairline bg-surface/80 py-2 text-center font-mono text-[11px] text-emerald tabular-nums">E7B4</div>
+            <div class="rounded-[3px] border border-hairline bg-surface/80 py-2 text-center font-mono text-[11px] text-ink-secondary tabular-nums">31D9</div>
+            <div class="rounded-[3px] border border-hairline bg-surface/80 py-2 text-center font-mono text-[11px] text-ink-secondary tabular-nums">6A0E</div>
+            <div class="rounded-[3px] border border-hairline bg-surface/80 py-2 text-center font-mono text-[11px] text-accent tabular-nums">B27F</div>
+            <div class="rounded-[3px] border border-hairline bg-surface/80 py-2 text-center font-mono text-[11px] text-ink-secondary tabular-nums">04C1</div>
+          </div>
+        </div>
+
+        <h3 class="text-[length:var(--text-body)] font-semibold text-ink">
+          Post-quantum symmetric architecture
+        </h3>
+        <p class="mt-2 max-w-[54ch] text-[length:var(--text-sm)] leading-relaxed text-ink-secondary">
+          Malaka uses symmetric encryption with no RSA or elliptic-curve key exchange, so Shor's
+          algorithm does not apply to <span class="font-mono text-ink">.mlk</span> files. Argon2id
+          derives each 256-bit key with 64 MiB of RAM, and{' '}
+          <span class="font-mono text-ink">zeroize::Zeroizing</span> zeros key buffers on drop.
+        </p>
+      </div>
+
+      <!-- TILE 2 (5 cols): Verifiably Offline (deny.toml Firewall) -->
+      <div
+        class="bento-card group relative flex flex-col justify-between overflow-hidden rounded-[4px] border border-hairline bg-elevated p-6 transition-colors duration-200 hover:border-hairline-strong sm:p-8 md:col-span-5"
+      >
+        <!-- Floating Offline Firewall UI -->
+        <div class="mb-7 rounded-[4px] border border-hairline bg-canvas p-4">
+          <div class="flex items-center justify-between border-b border-hairline pb-3 font-mono text-[length:var(--text-sm)]">
+            <span class="text-ink-muted">deny.toml · CI policy</span>
+            <span class="text-emerald">0 B outbound</span>
+          </div>
+
+          <div class="mt-3.5 flex flex-wrap gap-2 font-mono text-[12px]">
+            <span class="inline-flex items-center gap-1.5 rounded-[3px] border border-rose/35 bg-rose/10 px-2.5 py-1 text-rose line-through decoration-rose/70">
+              reqwest
+            </span>
+            <span class="inline-flex items-center gap-1.5 rounded-[3px] border border-rose/35 bg-rose/10 px-2.5 py-1 text-rose line-through decoration-rose/70">
+              hyper
+            </span>
+            <span class="inline-flex items-center gap-1.5 rounded-[3px] border border-rose/35 bg-rose/10 px-2.5 py-1 text-rose line-through decoration-rose/70">
+              ureq
+            </span>
+            <span class="inline-flex items-center gap-1.5 rounded-[3px] border border-rose/35 bg-rose/10 px-2.5 py-1 text-rose line-through decoration-rose/70">
+              rustls
+            </span>
+            <span class="inline-flex items-center gap-1.5 rounded-[3px] border border-rose/35 bg-rose/10 px-2.5 py-1 text-rose line-through decoration-rose/70">
+              native-tls
+            </span>
+          </div>
+
+          <div class="mt-4 flex items-center justify-between rounded-[3px] border border-hairline bg-surface/60 px-3 py-2 font-mono text-[12px] text-ink-secondary">
+            <span>#![forbid(unsafe_code)]</span>
+            <span class="text-emerald">enforced</span>
+          </div>
+        </div>
+
+        <div>
+          <h3 class="text-[length:var(--text-body)] font-semibold text-ink">
+            Offline by construction
+          </h3>
+          <p class="mt-2 text-[length:var(--text-sm)] leading-relaxed text-ink-secondary">
+            CI fails the build if any HTTP or TLS client crate enters the dependency graph. Malaka
+            runs without accounts, telemetry, or background daemons.
+          </p>
+        </div>
+      </div>
+
+      <!-- TILE 3 (4 cols): Rust + GPUI Native Speed -->
+      <div
+        class="bento-card group relative flex flex-col justify-between overflow-hidden rounded-[4px] border border-hairline bg-elevated p-6 transition-colors duration-200 hover:border-hairline-strong md:col-span-4"
+      >
+        <div class="mb-6 space-y-3 rounded-[4px] border border-hairline bg-canvas p-4">
+          <div class="flex items-center justify-between font-mono text-[12px]">
+            <span class="text-ink-muted">Malaka (Rust + GPUI)</span>
+            <span class="text-emerald tabular-nums">Native GPU</span>
+          </div>
+          <div class="h-2 w-full overflow-hidden rounded-[2px] bg-surface">
+            <div class="h-full w-[14%] rounded-[2px] bg-emerald"></div>
+          </div>
+
+          <div class="flex items-center justify-between pt-1 font-mono text-[12px]">
+            <span class="text-ink-muted">Electron / WebView apps</span>
+            <span class="text-ink-muted tabular-nums">~180 MB+</span>
+          </div>
+          <div class="h-2 w-full overflow-hidden rounded-[2px] bg-surface">
+            <div class="h-full w-[88%] rounded-[2px] bg-hairline-strong"></div>
+          </div>
+        </div>
+
+        <div>
+          <h3 class="text-[length:var(--text-body)] font-semibold text-ink">
+            Rust + GPUI native speed
+          </h3>
+          <p class="mt-2 text-[length:var(--text-sm)] leading-relaxed text-ink-secondary">
+            The desktop app renders on the GPU with <span class="font-mono text-ink">gpui-ce</span>{' '}
+            and ships no Chromium runtime. Malaka streams 64 KiB chunks so large files do not fill
+            RAM.
+          </p>
+        </div>
+      </div>
+
+      <!-- TILE 4 (4 cols): FIDO2 Hardware Keys (Release 2) -->
+      <div
+        class="bento-card group relative flex flex-col justify-between overflow-hidden rounded-[4px] border border-hairline bg-elevated p-6 transition-colors duration-200 hover:border-hairline-strong md:col-span-4"
+      >
+        <!-- Floating USB-C Security Key Visual -->
+        <div class="relative mb-6 flex h-[126px] items-center justify-center overflow-hidden rounded-[4px] border border-hairline bg-canvas">
+          <div
+            class="pointer-events-none absolute h-24 w-24 rounded-full opacity-30 blur-[36px]"
+            style="background: radial-gradient(circle, var(--color-accent) 0%, transparent 70%);"
+          ></div>
+          <div class="relative flex items-center transition-transform duration-300 group-hover:translate-x-1">
+            <!-- USB-C Metal Tip -->
+            <div class="h-6 w-5 rounded-l-[2px] border border-r-0 border-hairline-strong bg-surface"></div>
+            <!-- Key Body -->
+            <div class="flex h-11 w-28 items-center justify-between rounded-r-[4px] border border-hairline-strong bg-elevated px-3 shadow-[0_8px_24px_rgba(0,0,0,0.6)]">
+              <span class="font-mono text-[11px] text-ink-muted">FIDO2</span>
+              <span class="flex h-6 w-6 items-center justify-center rounded-full border border-accent/70 bg-accent/15">
+                <span class="h-2 w-2 rounded-full bg-accent"></span>
+              </span>
+            </div>
+          </div>
+          <span class="absolute right-3 bottom-2.5 font-mono text-[11px] text-accent">
+            auth_mode 0x02
+          </span>
+        </div>
+
+        <div>
+          <h3 class="text-[length:var(--text-body)] font-semibold text-ink">
+            FIDO2 hardware keys next
+          </h3>
+          <p class="mt-2 text-[length:var(--text-sm)] leading-relaxed text-ink-secondary">
+            Release 2 adds USB FIDO2 keys using <span class="font-mono text-ink">hmac-secret</span>{' '}
+            and local PIN authentication. Both auth modes are already reserved in byte 5 of the .mlk
+            v1 header.
+          </p>
+        </div>
+      </div>
+
+      <!-- TILE 5 (4 cols): Mobile Apps Pipeline (iOS & Android) -->
+      <div
+        class="bento-card group relative flex flex-col justify-between overflow-hidden rounded-[4px] border border-hairline bg-elevated p-6 transition-colors duration-200 hover:border-hairline-strong md:col-span-4"
+      >
+        <!-- Floating Minimal Phone UI Mockup -->
+        <div class="relative mb-6 flex h-[126px] items-end justify-center overflow-hidden rounded-[4px] border border-hairline bg-canvas pt-4">
+          <div class="w-40 rounded-t-[8px] border border-b-0 border-hairline-strong bg-elevated p-3 transition-transform duration-300 group-hover:-translate-y-1">
+            <div class="mx-auto mb-2.5 h-1 w-8 rounded-full bg-hairline-strong"></div>
+            <div class="flex items-center justify-between font-mono text-[11px]">
+              <span class="text-ink">alice.mlk</span>
+              <span class="text-emerald">Unlocked</span>
+            </div>
+            <div class="mt-2 h-1.5 w-full rounded-[2px] bg-surface">
+              <div class="h-full w-full rounded-[2px] bg-accent"></div>
+            </div>
+            <div class="mt-2 font-mono text-[10px] text-ink-muted">UniFFI · malaka-core</div>
+          </div>
+        </div>
+
+        <div>
+          <h3 class="text-[length:var(--text-body)] font-semibold text-ink">
+            Mobile apps in the pipeline
+          </h3>
+          <p class="mt-2 text-[length:var(--text-sm)] leading-relaxed text-ink-secondary">
+            Planned iOS and Android apps use Expo and UniFFI to run the same Rust{' '}
+            <span class="font-mono text-ink">malaka-core</span> engine. Files locked on desktop will
+            unlock on mobile without format changes.
+          </p>
+        </div>
+      </div>
+
+      <!-- TILE 6 (7 cols): Single-File Hidden Extension Flow -->
+      <div
+        class="bento-card group relative flex flex-col justify-between overflow-hidden rounded-[4px] border border-hairline bg-elevated p-6 transition-colors duration-200 hover:border-hairline-strong sm:p-8 md:col-span-7"
+      >
+        <!-- Floating File Transform UI -->
+        <div class="mb-7 flex flex-col items-center justify-between gap-4 rounded-[4px] border border-hairline bg-canvas p-5 sm:flex-row">
+          <div class="w-full rounded-[4px] border border-hairline bg-elevated px-4 py-3 sm:w-auto">
+            <div class="font-mono text-[length:var(--text-sm)] font-medium text-ink">passport.pdf</div>
+            <div class="text-[12px] text-ink-muted">Original stays untouched</div>
+          </div>
+
+          <div class="flex items-center gap-2 font-mono text-[12px] text-accent">
+            <span class="hidden h-px w-8 bg-hairline-strong sm:inline-block"></span>
+            <span class="rounded-[4px] border border-accent/45 bg-accent/12 px-2.5 py-1">Lock</span>
+            <span class="hidden h-px w-8 bg-hairline-strong sm:inline-block"></span>
+          </div>
+
+          <div class="w-full rounded-[4px] border border-emerald/45 bg-emerald/10 px-4 py-3 sm:w-auto">
+            <div class="font-mono text-[length:var(--text-sm)] font-medium text-emerald">passport.mlk</div>
+            <div class="text-[12px] text-ink-secondary">Extension hidden in Chunk 0</div>
+          </div>
+        </div>
+
+        <div>
+          <h3 class="text-[length:var(--text-body)] font-semibold text-ink">
+            Hide original filenames and extensions
+          </h3>
+          <p class="mt-2 max-w-[54ch] text-[length:var(--text-sm)] leading-relaxed text-ink-secondary">
+            Every 64 KiB chunk binds the 56-byte header as AAD so truncation or reordering fails
+            authentication. Storage providers see <span class="font-mono text-ink">.mlk</span>, not
+            the original file extension.
+          </p>
+        </div>
+      </div>
+
+      <!-- TILE 7 (5 cols): Open Source & Auditable -->
+      <div
+        class="bento-card group relative flex flex-col justify-between overflow-hidden rounded-[4px] border border-hairline bg-elevated p-6 transition-colors duration-200 hover:border-hairline-strong sm:p-8 md:col-span-5"
+      >
+        <div class="mb-7 space-y-2.5 rounded-[4px] border border-hairline bg-canvas p-4 font-mono text-[12px]">
+          <div class="flex items-center justify-between text-ink">
+            <span>License</span>
+            <span class="text-emerald">{RELEASE.license}</span>
+          </div>
+          <div class="flex items-center justify-between text-ink-secondary">
+            <span>Wire Spec</span>
+            <span class="text-ink">SPEC.md · v1</span>
+          </div>
+          <div class="flex items-center justify-between text-ink-secondary">
+            <span>Threat Model</span>
+            <span class="text-ink">SECURITY.md</span>
+          </div>
+          <div class="flex items-center justify-between text-ink-secondary">
+            <span>Checksums</span>
+            <span class="text-ink">SHA256SUMS.txt</span>
+          </div>
+        </div>
+
+        <div>
+          <h3 class="text-[length:var(--text-body)] font-semibold text-ink">
+            Open source and auditable
+          </h3>
+          <p class="mt-2 text-[length:var(--text-sm)] leading-relaxed text-ink-secondary">
+            Malaka is licensed under {RELEASE.license} with no expiration date. Read the source
+            code, run the golden test vectors, or build from source with{' '}
+            <span class="font-mono text-ink">mise</span>.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

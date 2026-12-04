@@ -1,0 +1,314 @@
+---
+import { RELEASE } from '../config/release';
+---
+
+<dialog id="download-dialog" class="download-dialog">
+  <div class="flex items-center justify-between border-b border-hairline bg-canvas/80 px-5 py-4">
+    <div>
+      <div class="text-[length:var(--text-body)] font-semibold text-ink">
+        Download Malaka
+      </div>
+      <div class="font-mono text-[length:var(--text-sm)] text-ink-muted tabular-nums">
+        {RELEASE.version}
+      </div>
+    </div>
+    <button
+      type="button"
+      id="close-download-dialog"
+      class="cursor-pointer rounded-[4px] border border-hairline bg-surface px-2.5 py-1 font-mono text-[length:var(--text-sm)] text-ink-secondary transition-colors duration-150 hover:border-hairline-strong hover:text-ink"
+    >
+      Esc
+    </button>
+  </div>
+
+  <!-- Platform Tabs -->
+  <div class="px-5 pt-4">
+    <div class="grid grid-cols-4 gap-1 rounded-[4px] border border-hairline bg-canvas p-1 text-[length:var(--text-sm)]">
+      <button
+        type="button"
+        data-dl-tab="macos"
+        class="dl-tab cursor-pointer rounded-[3px] py-1.5 font-medium text-ink-muted transition-colors duration-150 hover:text-ink"
+      >
+        macOS
+      </button>
+      <button
+        type="button"
+        data-dl-tab="linux"
+        class="dl-tab cursor-pointer rounded-[3px] py-1.5 font-medium text-ink-muted transition-colors duration-150 hover:text-ink"
+      >
+        Linux
+      </button>
+      <button
+        type="button"
+        data-dl-tab="windows"
+        class="dl-tab cursor-pointer rounded-[3px] py-1.5 font-medium text-ink-muted transition-colors duration-150 hover:text-ink"
+      >
+        Windows
+      </button>
+      <button
+        type="button"
+        data-dl-tab="cli"
+        class="dl-tab cursor-pointer rounded-[3px] py-1.5 font-medium text-ink-muted transition-colors duration-150 hover:text-ink"
+      >
+        CLI
+      </button>
+    </div>
+  </div>
+
+  <!-- Platform Panels -->
+  <div class="p-5 sm:p-6">
+    <!-- macOS -->
+    <div data-dl-panel="macos" class="dl-panel space-y-3">
+      <a
+        href={RELEASE.downloads.macosArm64.url}
+        class="flex items-center justify-between rounded-[4px] border border-accent/55 bg-accent/10 px-4 py-3.5 transition-colors duration-150 hover:bg-accent/18"
+      >
+        <div class="text-[length:var(--text-body)] font-medium text-ink">
+          {RELEASE.downloads.macosArm64.label}
+        </div>
+        <span class="font-mono text-[length:var(--text-sm)] text-accent">Download &darr;</span>
+      </a>
+
+      <a
+        href={RELEASE.downloads.macosX64.url}
+        class="flex items-center justify-between rounded-[4px] border border-hairline bg-canvas px-4 py-3.5 transition-colors duration-150 hover:border-hairline-strong"
+      >
+        <div class="text-[length:var(--text-body)] font-medium text-ink">
+          {RELEASE.downloads.macosX64.label}
+        </div>
+        <span class="font-mono text-[length:var(--text-sm)] text-ink-secondary">Download &darr;</span>
+      </a>
+
+      <div class="rounded-[4px] border border-hairline bg-canvas p-3.5">
+        <div class="flex items-center justify-between text-[length:var(--text-sm)] text-ink-muted">
+          <span>Or install Desktop + CLI with one command</span>
+          <button
+            type="button"
+            data-copy={RELEASE.commands.installDesktop}
+            class="copy-btn cursor-pointer font-mono text-accent hover:text-accent-hover"
+          >
+            Copy
+          </button>
+        </div>
+        <code class="mt-2 block overflow-x-auto font-mono text-[length:var(--text-sm)] text-ink-secondary">
+          {RELEASE.commands.installDesktop}
+        </code>
+      </div>
+    </div>
+
+    <!-- Linux -->
+    <div data-dl-panel="linux" class="dl-panel hidden space-y-3">
+      <a
+        href={RELEASE.downloads.linuxAppImage.url}
+        class="flex items-center justify-between rounded-[4px] border border-accent/55 bg-accent/10 px-4 py-3.5 transition-colors duration-150 hover:bg-accent/18"
+      >
+        <div>
+          <div class="text-[length:var(--text-body)] font-medium text-ink">
+            {RELEASE.downloads.linuxAppImage.label}
+          </div>
+          <div class="font-mono text-[length:var(--text-sm)] text-ink-secondary">
+            {RELEASE.downloads.linuxAppImage.arch} · Portable AppImage
+          </div>
+        </div>
+        <span class="font-mono text-[length:var(--text-sm)] text-accent">Download &darr;</span>
+      </a>
+
+      <div class="rounded-[4px] border border-hairline bg-canvas p-3.5">
+        <div class="flex items-center justify-between text-[length:var(--text-sm)] text-ink-muted">
+          <span>Verify checksum &amp; run AppImage</span>
+          <button
+            type="button"
+            data-copy={RELEASE.commands.linuxRun}
+            class="copy-btn cursor-pointer font-mono text-accent hover:text-accent-hover"
+          >
+            Copy
+          </button>
+        </div>
+        <pre class="mt-2 overflow-x-auto font-mono text-[length:var(--text-sm)] leading-relaxed text-ink-secondary"><code>{RELEASE.commands.linuxRun}</code></pre>
+      </div>
+    </div>
+
+    <!-- Windows -->
+    <div data-dl-panel="windows" class="dl-panel hidden space-y-3">
+      <a
+        href={RELEASE.downloads.windowsX64.url}
+        class="flex items-center justify-between rounded-[4px] border border-accent/55 bg-accent/10 px-4 py-3.5 transition-colors duration-150 hover:bg-accent/18"
+      >
+        <div>
+          <div class="text-[length:var(--text-body)] font-medium text-ink">
+            {RELEASE.downloads.windowsX64.label}
+          </div>
+          <div class="font-mono text-[length:var(--text-sm)] text-ink-secondary">
+            {RELEASE.downloads.windowsX64.arch} · Native GPUI binary
+          </div>
+        </div>
+        <span class="font-mono text-[length:var(--text-sm)] text-accent">Download &darr;</span>
+      </a>
+
+      <p class="text-[length:var(--text-sm)] text-ink-secondary">
+        Extract the archive and run <span class="font-mono text-ink">malaka-desktop.exe</span>. No
+        installer privileges or background services required.
+      </p>
+    </div>
+
+    <!-- CLI / Script -->
+    <div data-dl-panel="cli" class="dl-panel hidden space-y-3">
+      <div class="rounded-[4px] border border-hairline bg-canvas p-3.5">
+        <div class="flex items-center justify-between text-[length:var(--text-sm)] text-ink-muted">
+          <span>Shell installer (Linux &amp; macOS · SHA-256 verified)</span>
+          <button
+            type="button"
+            data-copy={RELEASE.commands.installDesktop}
+            class="copy-btn cursor-pointer font-mono text-accent hover:text-accent-hover"
+          >
+            Copy
+          </button>
+        </div>
+        <code class="mt-2 block overflow-x-auto font-mono text-[length:var(--text-sm)] text-ink-secondary">
+          {RELEASE.commands.installDesktop}
+        </code>
+      </div>
+
+      <div class="rounded-[4px] border border-hairline bg-canvas p-3.5">
+        <div class="flex items-center justify-between text-[length:var(--text-sm)] text-ink-muted">
+          <span>Homebrew (malaka-cli)</span>
+          <button
+            type="button"
+            data-copy={RELEASE.commands.homebrew}
+            class="copy-btn cursor-pointer font-mono text-accent hover:text-accent-hover"
+          >
+            Copy
+          </button>
+        </div>
+        <code class="mt-2 block overflow-x-auto font-mono text-[length:var(--text-sm)] text-ink-secondary">
+          {RELEASE.commands.homebrew}
+        </code>
+      </div>
+
+      <div class="rounded-[4px] border border-hairline bg-canvas p-3.5">
+        <div class="flex items-center justify-between text-[length:var(--text-sm)] text-ink-muted">
+          <span>Build from source (mise + Cargo)</span>
+          <button
+            type="button"
+            data-copy={RELEASE.commands.source}
+            class="copy-btn cursor-pointer font-mono text-accent hover:text-accent-hover"
+          >
+            Copy
+          </button>
+        </div>
+        <code class="mt-2 block overflow-x-auto font-mono text-[length:var(--text-sm)] text-ink-secondary">
+          {RELEASE.commands.source}
+        </code>
+      </div>
+    </div>
+
+    <!-- Integrity & Beta Honesty Footer -->
+    <div class="mt-6 flex flex-col gap-3 border-t border-hairline pt-4 text-[length:var(--text-sm)]">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <a
+          href={RELEASE.checksumsUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="font-mono text-accent transition-colors duration-150 hover:text-accent-hover"
+        >
+          SHA256SUMS.txt &rarr;
+        </a>
+        <a
+          href={RELEASE.releasesUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="text-ink-secondary transition-colors duration-150 hover:text-ink"
+        >
+          All GitHub release assets &rarr;
+        </a>
+      </div>
+      <p class="rounded-[4px] border border-amber/30 bg-amber/8 px-3 py-2 text-ink-secondary">
+        <span class="font-medium text-amber">Beta release {RELEASE.version}.</span> Keep verified
+        plaintext copies of irreplaceable data while beta releases are active.
+      </p>
+    </div>
+  </div>
+</dialog>
+
+<script>
+  type Platform = 'macos' | 'linux' | 'windows' | 'cli';
+
+  function detectOS(): Platform {
+    const ua = navigator.userAgent.toLowerCase();
+    if (ua.includes('mac os') || ua.includes('macintosh')) return 'macos';
+    if (ua.includes('windows')) return 'windows';
+    if (ua.includes('linux')) return 'linux';
+    return 'macos';
+  }
+
+  const osLabels: Record<Platform, string> = {
+    macos: 'Download for macOS',
+    linux: 'Download for Linux',
+    windows: 'Download for Windows',
+    cli: 'Download Malaka',
+  };
+
+  const detected = detectOS();
+  const heroLabel = document.getElementById('hero-download-label');
+  if (heroLabel) {
+    heroLabel.textContent = osLabels[detected];
+  }
+
+  const dialog = document.getElementById('download-dialog') as HTMLDialogElement | null;
+  const closeBtn = document.getElementById('close-download-dialog');
+  const dlTabs = document.querySelectorAll<HTMLButtonElement>('[data-dl-tab]');
+  const dlPanels = document.querySelectorAll<HTMLElement>('[data-dl-panel]');
+
+  function selectPlatform(platform: Platform) {
+    dlTabs.forEach((btn) => {
+      const active = btn.dataset.dlTab === platform;
+      btn.classList.toggle('bg-surface', active);
+      btn.classList.toggle('text-ink', active);
+      btn.classList.toggle('text-ink-muted', !active);
+    });
+    dlPanels.forEach((panel) => {
+      panel.classList.toggle('hidden', panel.dataset.dlPanel !== platform);
+    });
+  }
+
+  selectPlatform(detected);
+
+  dlTabs.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      selectPlatform((btn.dataset.dlTab as Platform) ?? 'macos');
+    });
+  });
+
+  document.querySelectorAll<HTMLElement>('[data-open-download]').forEach((trigger) => {
+    trigger.addEventListener('click', () => {
+      dialog?.showModal();
+    });
+  });
+
+  closeBtn?.addEventListener('click', () => dialog?.close());
+
+  // Light dismiss on backdrop click
+  dialog?.addEventListener('click', (e) => {
+    if (e.target === dialog) {
+      dialog.close();
+    }
+  });
+
+  // Global copy-to-clipboard handler
+  document.querySelectorAll<HTMLButtonElement>('.copy-btn').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const text = btn.dataset.copy ?? '';
+      if (!text) return;
+      try {
+        await navigator.clipboard.writeText(text);
+        const orig = btn.textContent;
+        btn.textContent = 'Copied';
+        setTimeout(() => {
+          btn.textContent = orig;
+        }, 1400);
+      } catch {
+        // clipboard unavailable
+      }
+    });
+  });
+</script>
