@@ -1,16 +1,26 @@
 ---
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
 
 <header id="v2-header" class="v2-header sticky top-0 z-40">
   <div class="mx-auto flex h-[60px] max-w-[1280px] items-center justify-between gap-6 px-5 sm:px-8">
     <a
-      href="#top"
+      href={`${base}/`}
       class="text-[1.125rem] font-semibold tracking-[-0.02em] text-[#ededef] no-underline transition-opacity duration-100 hover:opacity-85"
     >
       Malaka
     </a>
 
-    <div class="flex items-center gap-3">
+    <div class="flex items-center gap-2.5">
+      <button
+        type="button"
+        data-open-cmd
+        aria-label="Open command menu"
+        class="v2-mono inline-flex cursor-pointer items-center gap-1 rounded-[6px] border border-white/[0.08] bg-[#0e0e10] px-2.5 py-1.5 text-[0.75rem] leading-none text-[#a1a1aa] transition-colors duration-100 hover:border-white/30 hover:text-[#ededef]"
+      >
+        <span>⌘</span>
+        <span>K</span>
+      </button>
       <button
         type="button"
         data-open-download

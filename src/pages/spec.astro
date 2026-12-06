@@ -1,0 +1,1219 @@
+---
+import interLatinWoff2 from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
+import geistMonoLatinWoff2 from '@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2?url';
+import '../styles/global.css';
+import '../styles/v2.css';
+
+import { RELEASE } from '../config/release';
+import Header from '../components/v2/Header.astro';
+import CommandPalette from '../components/v2/CommandPalette.astro';
+import DownloadDialog from '../components/DownloadDialog.astro';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const canonicalUrl = 'https://leonardobetti.github.io/malaka/spec';
+const ogImageUrl = 'https://leonardobetti.github.io/malaka/og-image.png';
+const title = '.mlk Wire Format & Offline Header Inspector — Malaka';
+const description =
+  'Interactive 56-byte .mlk container specification explorer and local browser header inspector for Malaka. Inspect magic bytes, Argon2id parameters, salt, and XChaCha20-Poly1305 nonce prefix offline.';
+const licenseUrl = `${RELEASE.repoUrl}/blob/main/LICENSE`;
+
+const latinFontFaces = `
+@font-face {
+  font-family: 'Inter Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('${interLatinWoff2}') format('woff2-variations');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+@font-face {
+  font-family: 'Geist Mono Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('${geistMonoLatinWoff2}') format('woff2-variations');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+`;
+
+const headerSegments = [
+  { id: 'magic', label: 'Magic', range: '0x00..0x03', size: '4 B', span: 4 },
+  { id: 'version', label: 'Ver', range: '0x04', size: '1 B', span: 1 },
+  { id: 'auth', label: 'Auth', range: '0x05', size: '1 B', span: 1 },
+  { id: 'ids', label: 'IDs', range: '0x06..0x07', size: '2 B', span: 2 },
+  { id: 'kdf', label: 'KDF params', range: '0x08..0x17', size: '16 B', span: 16 },
+  { id: 'salt', label: 'Salt', range: '0x18..0x27', size: '16 B', span: 16 },
+  { id: 'nonce', label: 'Nonce prefix', range: '0x28..0x37', size: '16 B', span: 16 },
+] as const;
+
+// Canonical 56-byte sample header for the interactive explorer
+const exampleBytes = [
+  0x4d, 0x4c, 0x4b, 0x00, // 0x00..0x03: "MLK\0"
+  0x01, // 0x04: version 1
+  0x01, // 0x05: auth mode (0x01 = Passphrase)
+  0x01, 0x01, // 0x06..0x07: KDF=Argon2id (0x01), Cipher=XChaCha20-Poly1305 (0x01)
+  0x00, 0x00, 0x01, 0x00, // 0x08..0x0B: m_cost = 65536 KiB (u32 LE)
+  0x03, 0x00, 0x00, 0x00, // 0x0C..0x0F: t_cost = 3 (u32 LE)
+  0x04, 0x00, 0x00, 0x00, // 0x10..0x13: p_cost = 4 (u32 LE)
+  0x00, 0x00, 0x01, 0x00, // 0x14..0x17: chunk_size = 65536 B (u32 LE)
+  0x9a, 0x4f, 0x2c, 0x81, 0x6b, 0x10, 0xe3, 0x55, // 0x18..0x1F: CSPRNG salt (first 8 B)
+  0xc7, 0x09, 0x44, 0xd8, 0x3e, 0x72, 0xa1, 0x1f, // 0x20..0x27: CSPRNG salt (last 8 B)
+  0x51, 0xb8, 0x0e, 0x63, 0xf2, 0x9c, 0x47, 0x14, // 0x28..0x2F: CSPRNG nonce prefix (first 8 B)
+  0x88, 0xd3, 0x2a, 0x70, 0x19, 0x65, 0xbe, 0x04, // 0x30..0x37: CSPRNG nonce prefix (last 8 B)
+];
+
+function segmentForIndex(index: number): string {
+  if (index <= 3) return 'magic';
+  if (index === 4) return 'version';
+  if (index === 5) return 'auth';
+  if (index <= 7) return 'ids';
+  if (index <= 23) return 'kdf';
+  if (index <= 39) return 'salt';
+  return 'nonce';
+}
+
+const hexRows = [0, 16, 32, 48].map((rowStart) => {
+  const slice = exampleBytes.slice(rowStart, Math.min(rowStart + 16, exampleBytes.length));
+  return {
+    offset: `0x${rowStart.toString(16).padStart(2, '0')}`,
+    bytes: slice.map((b, i) => {
+      const idx = rowStart + i;
+      return {
+        idx,
+        hex: b.toString(16).padStart(2, '0').toUpperCase(),
+        ascii: b >= 0x20 && b <= 0x7e ? String.fromCharCode(b) : '.',
+        seg: segmentForIndex(idx),
+      };
+    }),
+  };
+});
+---
+
+<!doctype html>
+<html lang="en" class="v2-root">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="robots" content="index, follow" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="theme-color" content="#08080a" />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="alternate" type="text/plain" href={`${base}/llms.txt`} title="Malaka LLM summary" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Malaka" />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Malaka .mlk 56-byte wire format specification" />
+
+    <!-- Twitter / X -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+
+    <!-- Icons & Preloaded Latin Variable Fonts -->
+    <link rel="icon" href={`${base}/malaka.svg`} type="image/svg+xml" />
+    <link rel="icon" href={`${base}/malaka.ico`} sizes="32x32" />
+    <link rel="preload" href={interLatinWoff2} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={geistMonoLatinWoff2} as="font" type="font/woff2" crossorigin />
+    <style set:html={latinFontFaces} />
+
+    <style>
+      .seg-btn {
+        transition:
+          border-color 110ms ease,
+          background-color 110ms ease,
+          color 110ms ease;
+      }
+      .seg-btn[data-active='true'] {
+        border-color: rgba(234, 179, 8, 0.65);
+        background-color: rgba(234, 179, 8, 0.12);
+        color: #ededef;
+      }
+      .hex-byte {
+        transition:
+          background-color 90ms ease,
+          color 90ms ease;
+      }
+      .hex-byte[data-active='true'] {
+        background-color: rgba(234, 179, 8, 0.18);
+        color: #eab308;
+        box-shadow: inset 0 0 0 1px rgba(234, 179, 8, 0.35);
+      }
+      .hex-ascii[data-active='true'] {
+        color: #eab308;
+      }
+      .hex-dump-dimmed .hex-byte:not([data-active='true']) {
+        opacity: 0.45;
+      }
+      .chunk-aad-note[data-active='true'] {
+        border-color: rgba(234, 179, 8, 0.45);
+        background-color: rgba(234, 179, 8, 0.08);
+      }
+      .dropzone-active {
+        border-color: rgba(234, 179, 8, 0.7) !important;
+        background-color: rgba(234, 179, 8, 0.06) !important;
+      }
+    </style>
+  </head>
+
+  <body>
+    <a
+      href="#main-content"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-[4px] focus:bg-white focus:px-3 focus:py-2 focus:text-[0.875rem] focus:font-medium focus:text-[#08080a]"
+    >
+      Skip to main content
+    </a>
+
+    <Header />
+
+    <main id="main-content">
+      <!-- Intro -->
+      <section class="pt-12 pb-12 sm:pt-16 sm:pb-16">
+        <div class="mx-auto max-w-[1280px] px-5 sm:px-8">
+          <div class="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+            <div>
+              <h1 class="v2-h2 sm:text-[2.5rem] sm:leading-[1.12]">
+                The <span class="v2-mono text-[#eab308]">.mlk</span> container format
+              </h1>
+              <p class="v2-lead mt-4 max-w-[60ch]">
+                Every locked file starts with a fixed 56-byte header bound as authenticated
+                associated data (AAD), followed by an encrypted metadata chunk and streaming 64 KiB{' '}
+                <span class="v2-mono text-[#ededef]">XChaCha20-Poly1305</span> payload chunks.
+              </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <a
+                href="#inspector"
+                class="v2-btn-primary inline-flex items-center px-4 py-2 text-[0.875rem] no-underline"
+              >
+                Inspect a .mlk file
+              </a>
+              <a
+                href={RELEASE.specUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="v2-btn-ghost v2-mono inline-flex items-center px-3.5 py-2 text-[0.8125rem] no-underline"
+              >
+                Read SPEC.md
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Feature 1: Interactive 56-Byte Header + Chunk Map -->
+      <section id="wire-format" class="border-t border-white/[0.08] py-14 sm:py-20">
+        <div class="mx-auto max-w-[1280px] px-5 sm:px-8">
+          <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+            <div>
+              <h2 class="v2-h2">56-byte header and chunk map</h2>
+              <p class="v2-body mt-2 max-w-[62ch]">
+                Select or hover any segment below to highlight its exact bytes in the hex dump and
+                read its cryptographic role.
+              </p>
+            </div>
+            <span class="v2-mono text-[0.75rem] text-[#82828e]">
+              Little-endian · AEAD AAD = bytes <span class="text-[#eab308]">0x00..0x37</span>
+            </span>
+          </div>
+
+          <!-- Interactive segment strip -->
+          <div class="mt-8 rounded-[6px] border border-white/[0.08] bg-[#0e0e10] p-4 sm:p-5">
+            <div class="flex items-center justify-between gap-4 pb-3">
+              <span class="v2-mono text-[0.75rem] text-[#a1a1aa]">
+                Unencrypted header (<span class="text-[#eab308]">56 B</span>, authenticated as AAD)
+              </span>
+              <span class="v2-mono text-[0.75rem] text-[#82828e]">Offsets 0x00–0x37</span>
+            </div>
+
+            <div
+              class="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-7"
+              role="tablist"
+              aria-label="56-byte header segments"
+            >
+              {
+                headerSegments.map((seg, idx) => (
+                  <button
+                    type="button"
+                    role="tab"
+                    data-seg-btn={seg.id}
+                    data-active={idx === 0 ? 'true' : 'false'}
+                    aria-selected={idx === 0 ? 'true' : 'false'}
+                    class="seg-btn flex cursor-pointer flex-col items-start rounded-[4px] border border-white/[0.08] bg-[#141418] px-3 py-2.5 text-left hover:border-white/30"
+                  >
+                    <span class="v2-mono text-[0.6875rem] text-[#eab308]">{seg.range}</span>
+                    <span class="mt-1 text-[0.875rem] font-medium text-[#ededef]">{seg.label}</span>
+                    <span class="v2-mono mt-0.5 text-[0.75rem] text-[#82828e]">{seg.size}</span>
+                  </button>
+                ))
+              }
+            </div>
+
+            <!-- Authenticated chunk stream row -->
+            <div class="mt-4 border-t border-white/[0.08] pt-4">
+              <div class="flex items-center justify-between gap-4 pb-3">
+                <span class="v2-mono text-[0.75rem] text-[#a1a1aa]">
+                  Encrypted chunk stream (<span class="text-[#eab308]">XChaCha20-Poly1305</span>)
+                </span>
+                <span class="v2-mono text-[0.75rem] text-[#82828e]">Offsets 0x38..EOF</span>
+              </div>
+              <div class="grid gap-2 sm:grid-cols-2">
+                <button
+                  type="button"
+                  data-seg-btn="chunk0"
+                  data-active="false"
+                  aria-selected="false"
+                  class="seg-btn flex cursor-pointer items-center justify-between gap-4 rounded-[4px] border border-white/[0.08] bg-[#141418] px-3.5 py-3 text-left hover:border-white/30"
+                >
+                  <div>
+                    <span class="v2-mono block text-[0.6875rem] text-[#eab308]">Chunk 0</span>
+                    <span class="mt-0.5 block text-[0.875rem] font-medium text-[#ededef]">
+                      Encrypted filename &amp; extension
+                    </span>
+                  </div>
+                  <span class="v2-mono shrink-0 text-[0.75rem] text-[#82828e]">AEAD + 16 B tag</span>
+                </button>
+
+                <button
+                  type="button"
+                  data-seg-btn="chunks"
+                  data-active="false"
+                  aria-selected="false"
+                  class="seg-btn flex cursor-pointer items-center justify-between gap-4 rounded-[4px] border border-white/[0.08] bg-[#141418] px-3.5 py-3 text-left hover:border-white/30"
+                >
+                  <div>
+                    <span class="v2-mono block text-[0.6875rem] text-[#eab308]">Chunks 1..N</span>
+                    <span class="mt-0.5 block text-[0.875rem] font-medium text-[#ededef]">
+                      Streaming 64 KiB file payload
+                    </span>
+                  </div>
+                  <span class="v2-mono shrink-0 text-[0.75rem] text-[#82828e]">
+                    Index + final bit
+                  </span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Synced Hex Dump + Explanation Card -->
+          <div class="mt-6 grid gap-6 lg:grid-cols-12">
+            <!-- Left: Synced Hex Dump -->
+            <div
+              id="spec-hex-panel"
+              class="rounded-[6px] border border-white/[0.08] bg-[#0e0e10] p-4 sm:p-5 lg:col-span-7"
+            >
+              <div class="flex items-center justify-between border-b border-white/[0.08] pb-3">
+                <span class="v2-mono text-[0.75rem] text-[#ededef]">
+                  Header hex view (56 bytes)
+                </span>
+                <span id="hex-active-range" class="v2-mono text-[0.75rem] text-[#eab308]">
+                  0x00..0x03 · 4 B
+                </span>
+              </div>
+
+              <div class="mt-4 overflow-x-auto">
+                <div class="v2-mono min-w-[540px] space-y-1.5 text-[0.8125rem] leading-6">
+                  <!-- Column ruler -->
+                  <div class="flex items-center gap-4 pb-1 text-[0.6875rem] text-[#82828e]">
+                    <span class="w-10 shrink-0">Off</span>
+                    <div class="grid flex-1 grid-cols-16 gap-1 text-center">
+                      {
+                        Array.from({ length: 16 }, (_, col) => (
+                          <span>{col.toString(16).toUpperCase().padStart(2, '0')}</span>
+                        ))
+                      }
+                    </div>
+                    <span class="w-[10.5rem] shrink-0 pl-2">ASCII</span>
+                  </div>
+
+                  {
+                    hexRows.map((row) => (
+                      <div class="flex items-center gap-4">
+                        <span class="w-10 shrink-0 text-[#82828e]">{row.offset}</span>
+                        <div class="grid flex-1 grid-cols-16 gap-1">
+                          {row.bytes.map((b) => (
+                            <button
+                              type="button"
+                              data-hex-byte
+                              data-seg={b.seg}
+                              data-active={b.seg === 'magic' ? 'true' : 'false'}
+                              class="hex-byte cursor-pointer rounded-[3px] py-0.5 text-center text-[#a1a1aa] hover:text-[#ededef]"
+                              title={`Offset 0x${b.idx.toString(16).padStart(2, '0')} (${b.seg})`}
+                            >
+                              {b.hex}
+                            </button>
+                          ))}
+                        </div>
+                        <div class="w-[10.5rem] shrink-0 border-l border-white/[0.08] pl-2 tracking-[0.08em] text-[#82828e]">
+                          {row.bytes.map((b) => (
+                            <span
+                              data-hex-ascii
+                              data-seg={b.seg}
+                              data-active={b.seg === 'magic' ? 'true' : 'false'}
+                              class="hex-ascii"
+                            >
+                              {b.ascii}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    ))
+                  }
+                </div>
+              </div>
+
+              <!-- Chunk AEAD binding strip -->
+              <div
+                id="chunk-aad-note"
+                data-active="false"
+                class="chunk-aad-note mt-5 rounded-[4px] border border-white/[0.08] bg-[#141418] px-3.5 py-2.5 text-[0.8125rem] text-[#a1a1aa] transition-colors duration-100"
+              >
+                <span class="v2-mono text-[#eab308]">0x38..EOF</span>
+                <span class="mx-2 text-white/20">|</span>
+                <span id="chunk-aad-note-text">
+                  Bytes <span class="v2-mono text-[#ededef]">0x00..0x37</span> are passed as AEAD
+                  associated data when authenticating Chunk 0 and payload chunks. Tampering with any
+                  header byte invalidates decryption.
+                </span>
+              </div>
+            </div>
+
+            <!-- Right: Synced Explanation Card -->
+            <div
+              class="flex flex-col justify-between rounded-[6px] border border-white/[0.08] bg-[#0e0e10] p-5 sm:p-6 lg:col-span-5"
+              aria-live="polite"
+            >
+              <div>
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] pb-3">
+                  <span id="detail-offset" class="v2-mono text-[0.8125rem] text-[#eab308]">
+                    0x00..0x03 · 4 bytes
+                  </span>
+                  <span
+                    id="detail-encoding"
+                    class="v2-mono rounded-[4px] border border-white/[0.08] bg-[#141418] px-2 py-0.5 text-[0.75rem] text-[#a1a1aa]"
+                  >
+                    ASCII + NUL
+                  </span>
+                </div>
+
+                <h3 id="detail-title" class="v2-h3 mt-4 text-[1.25rem]">Magic bytes</h3>
+                <p id="detail-plain" class="v2-body mt-2.5">
+                  Identifies the file as a Malaka container so the app can reject unrelated files
+                  immediately before running Argon2id.
+                </p>
+
+                <div class="mt-5 border-t border-white/[0.08] pt-4">
+                  <div class="v2-mono text-[0.75rem] text-[#82828e]">Technical detail</div>
+                  <p id="detail-tech" class="mt-1.5 text-[0.875rem] leading-[1.6] text-[#a1a1aa]">
+                    Fixed 4-byte ASCII signature MLK\0 (4D 4C 4B 00). Bound into AEAD associated
+                    data along with the rest of the 56-byte header.
+                  </p>
+                </div>
+
+                <div id="detail-fields" class="mt-5 space-y-2 border-t border-white/[0.08] pt-4">
+                  <div class="flex items-center justify-between gap-3 rounded-[4px] bg-[#141418] px-3 py-2 text-[0.8125rem]">
+                    <span class="text-[#a1a1aa]">Signature</span>
+                    <span class="v2-mono text-[#eab308]">4D 4C 4B 00 ("MLK\0")</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="mt-6 flex items-center justify-between border-t border-white/[0.08] pt-4">
+                <button
+                  type="button"
+                  id="seg-prev"
+                  class="v2-btn-ghost v2-mono cursor-pointer px-3 py-1.5 text-[0.75rem]"
+                >
+                  ← Prev field
+                </button>
+                <span id="seg-counter" class="v2-mono text-[0.75rem] text-[#82828e]">1 / 9</span>
+                <button
+                  type="button"
+                  id="seg-next"
+                  class="v2-btn-ghost v2-mono cursor-pointer px-3 py-1.5 text-[0.75rem]"
+                >
+                  Next field →
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Feature 2: Real Offline .mlk Binary File Inspector -->
+      <section id="inspector" class="border-t border-white/[0.08] py-14 sm:py-20">
+        <div class="mx-auto max-w-[1280px] px-5 sm:px-8">
+          <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+            <div>
+              <h2 class="v2-h2">Offline binary header inspector</h2>
+              <p class="v2-body mt-2 max-w-[62ch]">
+                Drop any <span class="v2-mono text-[#eab308]">.mlk</span> file to verify its 56-byte
+                header using the browser File API and <span class="v2-mono text-[#ededef]">DataView</span>.
+                Runs 100% locally in your browser. Zero bytes leave your device.
+              </p>
+            </div>
+            <div class="v2-mono inline-flex items-center gap-2 rounded-[4px] border border-[#10b981]/30 bg-[#10b981]/10 px-3 py-1.5 text-[0.75rem] text-[#10b981]">
+              <span class="h-1.5 w-1.5 rounded-full bg-[#10b981]" aria-hidden="true"></span>
+              Local-only · Reads first 56 bytes
+            </div>
+          </div>
+
+          <div class="mt-8 grid gap-6 lg:grid-cols-12">
+            <!-- Left: Dropzone + Sample loader -->
+            <div class="lg:col-span-5">
+              <div
+                id="mlk-dropzone"
+                tabindex="0"
+                role="region"
+                aria-label="Drop a .mlk file to inspect its 56-byte header locally"
+                class="flex flex-col items-center justify-center rounded-[6px] border border-dashed border-white/[0.18] bg-[#0e0e10] px-6 py-10 text-center transition-colors duration-100 hover:border-white/35"
+              >
+                <div class="v2-mono rounded-[4px] border border-white/[0.08] bg-[#141418] px-2.5 py-1 text-[0.75rem] text-[#eab308]">
+                  file.slice(0, 56)
+                </div>
+                <p class="mt-4 text-[0.9375rem] font-medium text-[#ededef]">
+                  Drop a .mlk file here
+                </p>
+                <p class="mt-1.5 max-w-[34ch] text-[0.8125rem] text-[#82828e]">
+                  Your passphrase is never requested and payload chunks are never read.
+                </p>
+
+                <input
+                  id="mlk-file-input"
+                  type="file"
+                  accept=".mlk,*/*"
+                  class="sr-only"
+                />
+
+                <div class="mt-6 flex flex-wrap items-center justify-center gap-2.5">
+                  <button
+                    type="button"
+                    id="mlk-pick-btn"
+                    class="v2-btn-primary cursor-pointer px-4 py-2 text-[0.875rem]"
+                  >
+                    Choose file
+                  </button>
+                  <button
+                    type="button"
+                    id="mlk-sample-btn"
+                    class="v2-btn-ghost cursor-pointer px-3.5 py-2 text-[0.875rem]"
+                  >
+                    Load valid sample .mlk
+                  </button>
+                </div>
+              </div>
+
+              <p class="mt-3 text-[0.75rem] leading-[1.5] text-[#82828e]">
+                The sample button generates a real 56-byte v1 header in memory with fresh{' '}
+                <span class="v2-mono text-[#a1a1aa]">crypto.getRandomValues</span> salt and nonce
+                prefix bytes.
+              </p>
+            </div>
+
+            <!-- Right: Decoded Output -->
+            <div class="rounded-[6px] border border-white/[0.08] bg-[#0e0e10] p-5 sm:p-6 lg:col-span-7">
+              <!-- Empty state -->
+              <div id="inspector-empty" class="flex h-full min-h-[260px] flex-col justify-center">
+                <div class="v2-mono text-[0.75rem] text-[#82828e]">Waiting for file</div>
+                <p class="mt-2 max-w-[46ch] text-[0.9375rem] text-[#a1a1aa]">
+                  Select a local <span class="v2-mono text-[#eab308]">.mlk</span> container or click
+                  <span class="text-[#ededef]">Load valid sample .mlk</span> to decode the 56-byte
+                  header and inspect every field.
+                </p>
+                <div class="mt-5 grid gap-2 sm:grid-cols-3">
+                  <div class="rounded-[4px] border border-white/[0.08] bg-[#141418] p-3">
+                    <div class="v2-mono text-[0.6875rem] text-[#82828e]">Magic check</div>
+                    <div class="v2-mono mt-1 text-[0.8125rem] text-[#ededef]">MLK\0</div>
+                  </div>
+                  <div class="rounded-[4px] border border-white/[0.08] bg-[#141418] p-3">
+                    <div class="v2-mono text-[0.6875rem] text-[#82828e]">KDF params</div>
+                    <div class="v2-mono mt-1 text-[0.8125rem] text-[#ededef]">4 × u32 LE</div>
+                  </div>
+                  <div class="rounded-[4px] border border-white/[0.08] bg-[#141418] p-3">
+                    <div class="v2-mono text-[0.6875rem] text-[#82828e]">Randomness</div>
+                    <div class="v2-mono mt-1 text-[0.8125rem] text-[#ededef]">16 B salt + 16 B nonce</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Error state -->
+              <div id="inspector-error" class="hidden" role="alert">
+                <div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] pb-3">
+                  <div class="flex items-center gap-2">
+                    <span class="h-2 w-2 rounded-full bg-[#f43f5e]" aria-hidden="true"></span>
+                    <span class="v2-mono text-[0.8125rem] text-[#f43f5e]">
+                      Invalid .mlk container
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    data-inspector-reset
+                    class="v2-mono cursor-pointer text-[0.75rem] text-[#82828e] underline decoration-white/20 underline-offset-4 hover:text-[#ededef]"
+                  >
+                    Clear
+                  </button>
+                </div>
+                <div class="mt-4 rounded-[4px] border border-[#f43f5e]/30 bg-[#f43f5e]/10 p-4">
+                  <div id="inspector-error-file" class="v2-mono text-[0.8125rem] text-[#ededef]"></div>
+                  <p id="inspector-error-msg" class="mt-1.5 text-[0.875rem] text-[#fda4af]"></p>
+                  <div
+                    id="inspector-error-bytes"
+                    class="v2-mono mt-3 text-[0.75rem] text-[#a1a1aa]"
+                  ></div>
+                </div>
+              </div>
+
+              <!-- Verified decoded state -->
+              <div id="inspector-result" class="hidden" aria-live="polite">
+                <div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] pb-3">
+                  <div class="flex items-center gap-2">
+                    <span
+                      id="inspector-status-dot"
+                      class="h-2 w-2 rounded-full bg-[#10b981]"
+                      aria-hidden="true"
+                    ></span>
+                    <span id="inspector-status-text" class="v2-mono text-[0.8125rem] text-[#10b981]">
+                      Verified .mlk v1 header
+                    </span>
+                  </div>
+                  <div class="flex items-center gap-3">
+                    <span id="inspector-file-meta" class="v2-mono text-[0.75rem] text-[#82828e]"></span>
+                    <button
+                      type="button"
+                      data-inspector-reset
+                      class="v2-mono cursor-pointer text-[0.75rem] text-[#82828e] underline decoration-white/20 underline-offset-4 hover:text-[#ededef]"
+                    >
+                      Clear
+                    </button>
+                  </div>
+                </div>
+
+                <dl
+                  id="inspector-table"
+                  class="mt-4 divide-y divide-white/[0.08] border-y border-white/[0.08] text-[0.8125rem]"
+                ></dl>
+
+                <div class="mt-4">
+                  <div class="v2-mono text-[0.6875rem] text-[#82828e]">
+                    Raw 56-byte header (hex)
+                  </div>
+                  <pre
+                    id="inspector-raw-hex"
+                    class="v2-mono mt-1.5 overflow-x-auto rounded-[4px] border border-white/[0.08] bg-[#141418] p-3 text-[0.75rem] leading-5 text-[#a1a1aa]"
+                  ></pre>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-white/[0.08] py-10">
+      <div class="mx-auto max-w-[1280px] px-5 sm:px-8">
+        <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <a
+              href={`${base}/`}
+              class="block text-[0.9375rem] font-semibold text-[#ededef] no-underline hover:opacity-85"
+            >
+              Malaka
+            </a>
+            <span class="mt-0.5 block text-[0.75rem] text-[#82828e]">
+              built by{' '}
+              <a
+                href="https://leonardobetti.co.uk"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="text-[#a1a1aa] underline decoration-white/20 underline-offset-2 transition-colors duration-100 hover:text-[#ededef] hover:decoration-white/50"
+              >
+                Leonardo Betti
+              </a>
+            </span>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-6 text-[0.875rem] text-[#82828e]">
+            <a
+              href={`${base}/`}
+              class="no-underline transition-colors duration-100 hover:text-[#ededef]"
+            >
+              Home
+            </a>
+            <a
+              href={`${base}/changelog`}
+              class="no-underline transition-colors duration-100 hover:text-[#ededef]"
+            >
+              Changelog
+            </a>
+            <a
+              href={RELEASE.specUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="v2-mono no-underline transition-colors duration-100 hover:text-[#ededef]"
+            >
+              SPEC.md
+            </a>
+            <a
+              href={RELEASE.repoUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="no-underline transition-colors duration-100 hover:text-[#ededef]"
+            >
+              GitHub
+            </a>
+            <a
+              href={licenseUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="v2-mono no-underline transition-colors duration-100 hover:text-[#ededef]"
+            >
+              AGPL
+            </a>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+    <DownloadDialog />
+    <CommandPalette />
+
+    <script>
+      // Header scroll hairline
+      const header = document.getElementById('v2-header');
+      const syncHeader = () => {
+        if (!header) return;
+        header.classList.toggle('is-scrolled', window.scrollY > 10);
+      };
+      syncHeader();
+      window.addEventListener('scroll', syncHeader, { passive: true });
+
+      // -----------------------------------------------------------------------
+      // Feature 1: Interactive 56-Byte Header + Chunk Map
+      // -----------------------------------------------------------------------
+      interface SegmentDetail {
+        id: string;
+        offset: string;
+        shortRange: string;
+        encoding: string;
+        title: string;
+        plain: string;
+        tech: string;
+        isChunk?: boolean;
+        chunkNote?: string;
+        fields: ReadonlyArray<readonly [string, string]>;
+      }
+
+      const SEGMENTS: SegmentDetail[] = [
+        {
+          id: 'magic',
+          offset: '0x00..0x03 · 4 bytes',
+          shortRange: '0x00..0x03 · 4 B',
+          encoding: 'ASCII + NUL',
+          title: 'Magic bytes',
+          plain:
+            'Identifies the file as a Malaka container so the app can reject unrelated files immediately before running Argon2id.',
+          tech:
+            'Fixed 4-byte ASCII signature MLK\\0 (4D 4C 4B 00). Bound into AEAD associated data along with the rest of the 56-byte header.',
+          fields: [['Signature', '4D 4C 4B 00 ("MLK\\0")']],
+        },
+        {
+          id: 'version',
+          offset: '0x04 · 1 byte',
+          shortRange: '0x04 · 1 B',
+          encoding: 'u8',
+          title: 'Format version',
+          plain:
+            'Declares which wire-format revision created the file so future versions remain backward compatible.',
+          tech:
+            'Unsigned 8-bit integer. Release 1 writes 0x01. Readers reject unknown version bytes before attempting key derivation.',
+          fields: [['v1 (current)', '0x01']],
+        },
+        {
+          id: 'auth',
+          offset: '0x05 · 1 byte',
+          shortRange: '0x05 · 1 B',
+          encoding: 'u8 enum',
+          title: 'Authentication mode',
+          plain:
+            'Tells Malaka how the unlock key is derived. Release 1 supports passphrase mode; hardware key and local PIN identifiers are reserved for Release 2.',
+          tech:
+            'Single-byte discriminator authenticated in AAD so an attacker cannot downgrade or swap unlock modes.',
+          fields: [
+            ['0x01', 'Passphrase (Argon2id)'],
+            ['0x02', 'FIDO2 hardware key (reserved)'],
+            ['0x03', 'Local PIN (reserved)'],
+          ],
+        },
+        {
+          id: 'ids',
+          offset: '0x06..0x07 · 2 bytes',
+          shortRange: '0x06..0x07 · 2 B',
+          encoding: '2 × u8',
+          title: 'KDF & Cipher IDs',
+          plain:
+            'Explicitly names the key derivation function and authenticated cipher used to lock this container.',
+          tech:
+            'Byte 0x06 selects the KDF (0x01 = Argon2id v1.3). Byte 0x07 selects the AEAD cipher (0x01 = XChaCha20-Poly1305).',
+          fields: [
+            ['0x06 KDF ID', '0x01 · Argon2id'],
+            ['0x07 Cipher ID', '0x01 · XChaCha20-Poly1305'],
+          ],
+        },
+        {
+          id: 'kdf',
+          offset: '0x08..0x17 · 16 bytes',
+          shortRange: '0x08..0x17 · 16 B',
+          encoding: '4 × u32 LE',
+          title: 'KDF & chunk parameters',
+          plain:
+            'Stores the exact Argon2id work factors and streaming chunk size inside the file so older containers still unlock if defaults harden later.',
+          tech:
+            'Four little-endian 32-bit unsigned integers. Default v1 parameters allocate 64 MiB of RAM across 3 passes and 4 lanes, with 64 KiB plaintext chunks.',
+          fields: [
+            ['0x08..0x0B m_cost', '65536 KiB (64 MiB)'],
+            ['0x0C..0x0F t_cost', '3 iterations'],
+            ['0x10..0x13 p_cost', '4 lanes'],
+            ['0x14..0x17 chunk_size', '65536 bytes (64 KiB)'],
+          ],
+        },
+        {
+          id: 'salt',
+          offset: '0x18..0x27 · 16 bytes',
+          shortRange: '0x18..0x27 · 16 B',
+          encoding: '128-bit CSPRNG',
+          title: 'Per-file salt',
+          plain:
+            'Random per-file salt mixed with your passphrase in Argon2id so locking the same file twice produces completely different keys and ciphertexts.',
+          tech:
+            '16 bytes drawn from the OS cryptographic RNG (getrandom). Prevents precomputed rainbow tables and cross-file key reuse.',
+          fields: [['Length', '16 bytes (128 bits)']],
+        },
+        {
+          id: 'nonce',
+          offset: '0x28..0x37 · 16 bytes',
+          shortRange: '0x28..0x37 · 16 B',
+          encoding: '128-bit CSPRNG',
+          title: 'Per-file nonce prefix',
+          plain:
+            'Random 16-byte prefix combined with each chunk index to form a unique 192-bit XChaCha20-Poly1305 nonce for every chunk.',
+          tech:
+            '16 bytes from the OS CSPRNG. Each chunk derives its 24-byte nonce from this prefix plus an 8-byte little-endian chunk counter and final-chunk flag.',
+          fields: [
+            ['Prefix length', '16 bytes (128 bits)'],
+            ['Full AEAD nonce', '24 bytes (192 bits)'],
+          ],
+        },
+        {
+          id: 'chunk0',
+          offset: '0x38.. · Chunk 0',
+          shortRange: 'Chunk 0 · Metadata',
+          encoding: 'AEAD + 16 B tag',
+          title: 'Encrypted filename & extension',
+          plain:
+            'Hides the original filename and file extension inside the first encrypted chunk so cloud storage only sees the .mlk container name.',
+          tech:
+            'Encrypted with XChaCha20-Poly1305 using chunk index 0 and the full 56-byte header as AAD. Ends with a 16-byte Poly1305 authentication tag.',
+          isChunk: true,
+          chunkNote:
+            'Chunk 0 starts at byte 0x38 and authenticates the entire 56-byte header above as AAD, protecting the encrypted filename and header together.',
+          fields: [
+            ['Plaintext', 'Original filename & extension'],
+            ['Auth tag', '16 bytes (Poly1305)'],
+            ['AAD', 'Full 56-byte header (0x00..0x37)'],
+          ],
+        },
+        {
+          id: 'chunks',
+          offset: 'Chunks 1..N',
+          shortRange: 'Chunks 1..N · Payload',
+          encoding: '64 KiB + 16 B tag',
+          title: 'Streaming payload chunks',
+          plain:
+            'Splits the file into 64 KiB authenticated chunks so multi-gigabyte files lock and unlock with constant low memory.',
+          tech:
+            'Each chunk uses a unique 192-bit nonce encoding its sequential chunk index and a final-chunk bit, preventing chunk reordering, deletion, or truncation.',
+          isChunk: true,
+          chunkNote:
+            'Chunks 1..N stream after Chunk 0. Each chunk binds the 56-byte header AAD, its chunk index, and a final-chunk bit to defeat truncation or reordering.',
+          fields: [
+            ['Chunk size', '65536 bytes (64 KiB) plaintext'],
+            ['Per-chunk overhead', '16-byte Poly1305 tag'],
+            ['Stream integrity', 'Chunk index + final-chunk bit'],
+          ],
+        },
+      ];
+
+      const segMap = new Map(SEGMENTS.map((s, idx) => [s.id, { ...s, idx }]));
+      const segButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-seg-btn]'));
+      const hexBytes = Array.from(document.querySelectorAll<HTMLElement>('[data-hex-byte]'));
+      const hexAsciis = Array.from(document.querySelectorAll<HTMLElement>('[data-hex-ascii]'));
+      const hexPanel = document.getElementById('spec-hex-panel');
+      const hexActiveRange = document.getElementById('hex-active-range');
+      const chunkAadNote = document.getElementById('chunk-aad-note');
+      const chunkAadNoteText = document.getElementById('chunk-aad-note-text');
+
+      const detailOffset = document.getElementById('detail-offset');
+      const detailEncoding = document.getElementById('detail-encoding');
+      const detailTitle = document.getElementById('detail-title');
+      const detailPlain = document.getElementById('detail-plain');
+      const detailTech = document.getElementById('detail-tech');
+      const detailFields = document.getElementById('detail-fields');
+      const segCounter = document.getElementById('seg-counter');
+      const segPrev = document.getElementById('seg-prev');
+      const segNext = document.getElementById('seg-next');
+
+      let pinnedId = 'magic';
+
+      function renderSegment(id: string) {
+        const entry = segMap.get(id);
+        if (!entry) return;
+
+        segButtons.forEach((btn) => {
+          const active = btn.dataset.segBtn === id;
+          btn.dataset.active = active ? 'true' : 'false';
+          btn.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+
+        hexBytes.forEach((el) => {
+          el.dataset.active = el.dataset.seg === id ? 'true' : 'false';
+        });
+        hexAsciis.forEach((el) => {
+          el.dataset.active = el.dataset.seg === id ? 'true' : 'false';
+        });
+
+        if (hexPanel) {
+          hexPanel.classList.toggle('hex-dump-dimmed', Boolean(entry.isChunk));
+        }
+        if (hexActiveRange) {
+          hexActiveRange.textContent = entry.shortRange;
+        }
+        if (chunkAadNote) {
+          chunkAadNote.dataset.active = entry.isChunk ? 'true' : 'false';
+        }
+        if (chunkAadNoteText) {
+          chunkAadNoteText.textContent =
+            entry.chunkNote ??
+            'Bytes 0x00..0x37 are passed as AEAD associated data when authenticating Chunk 0 and payload chunks. Tampering with any header byte invalidates decryption.';
+        }
+
+        if (detailOffset) detailOffset.textContent = entry.offset;
+        if (detailEncoding) detailEncoding.textContent = entry.encoding;
+        if (detailTitle) detailTitle.textContent = entry.title;
+        if (detailPlain) detailPlain.textContent = entry.plain;
+        if (detailTech) detailTech.textContent = entry.tech;
+        if (segCounter) segCounter.textContent = `${entry.idx + 1} / ${SEGMENTS.length}`;
+
+        if (detailFields) {
+          detailFields.replaceChildren(
+            ...entry.fields.map(([k, v]) => {
+              const row = document.createElement('div');
+              row.className =
+                'flex items-center justify-between gap-3 rounded-[4px] bg-[#141418] px-3 py-2 text-[0.8125rem]';
+              const keyEl = document.createElement('span');
+              keyEl.className = 'text-[#a1a1aa]';
+              keyEl.textContent = k;
+              const valEl = document.createElement('span');
+              valEl.className = 'v2-mono text-right text-[#eab308]';
+              valEl.textContent = v;
+              row.append(keyEl, valEl);
+              return row;
+            }),
+          );
+        }
+      }
+
+      segButtons.forEach((btn) => {
+        const id = btn.dataset.segBtn;
+        if (!id) return;
+        btn.addEventListener('click', () => {
+          pinnedId = id;
+          renderSegment(id);
+        });
+        btn.addEventListener('mouseenter', () => renderSegment(id));
+        btn.addEventListener('mouseleave', () => renderSegment(pinnedId));
+        btn.addEventListener('focus', () => renderSegment(id));
+      });
+
+      hexBytes.forEach((el) => {
+        const id = el.dataset.seg;
+        if (!id) return;
+        el.addEventListener('click', () => {
+          pinnedId = id;
+          renderSegment(id);
+        });
+        el.addEventListener('mouseenter', () => renderSegment(id));
+        el.addEventListener('mouseleave', () => renderSegment(pinnedId));
+      });
+
+      segPrev?.addEventListener('click', () => {
+        const current = segMap.get(pinnedId)?.idx ?? 0;
+        const nextIdx = (current - 1 + SEGMENTS.length) % SEGMENTS.length;
+        pinnedId = SEGMENTS[nextIdx].id;
+        renderSegment(pinnedId);
+      });
+
+      segNext?.addEventListener('click', () => {
+        const current = segMap.get(pinnedId)?.idx ?? 0;
+        const nextIdx = (current + 1) % SEGMENTS.length;
+        pinnedId = SEGMENTS[nextIdx].id;
+        renderSegment(pinnedId);
+      });
+
+      // -----------------------------------------------------------------------
+      // Feature 2: Real Offline .mlk Binary File Inspector
+      // -----------------------------------------------------------------------
+      const dropzone = document.getElementById('mlk-dropzone');
+      const fileInput = document.getElementById('mlk-file-input') as HTMLInputElement | null;
+      const pickBtn = document.getElementById('mlk-pick-btn');
+      const sampleBtn = document.getElementById('mlk-sample-btn');
+      const emptyEl = document.getElementById('inspector-empty');
+      const errorEl = document.getElementById('inspector-error');
+      const errorFileEl = document.getElementById('inspector-error-file');
+      const errorMsgEl = document.getElementById('inspector-error-msg');
+      const errorBytesEl = document.getElementById('inspector-error-bytes');
+      const resultEl = document.getElementById('inspector-result');
+      const statusDot = document.getElementById('inspector-status-dot');
+      const statusText = document.getElementById('inspector-status-text');
+      const fileMetaEl = document.getElementById('inspector-file-meta');
+      const tableEl = document.getElementById('inspector-table');
+      const rawHexEl = document.getElementById('inspector-raw-hex');
+      const resetBtns = document.querySelectorAll<HTMLButtonElement>('[data-inspector-reset]');
+
+      const AUTH_MODES: Record<number, string> = {
+        0x01: '0x01 · Passphrase',
+        0x02: '0x02 · FIDO2 (reserved)',
+        0x03: '0x03 · PIN (reserved)',
+      };
+
+      const KDF_IDS: Record<number, string> = {
+        0x01: '0x01 · Argon2id v1.3',
+      };
+
+      const CIPHER_IDS: Record<number, string> = {
+        0x01: '0x01 · XChaCha20-Poly1305',
+      };
+
+      function toHex(bytes: Uint8Array, sep = ''): string {
+        return Array.from(bytes, (b) => b.toString(16).padStart(2, '0').toUpperCase()).join(sep);
+      }
+
+      function formatSize(bytes: number): string {
+        if (bytes < 1024) return `${bytes} B`;
+        if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KiB`;
+        return `${(bytes / (1024 * 1024)).toFixed(2)} MiB`;
+      }
+
+      function formatHexDump(bytes: Uint8Array): string {
+        const lines: string[] = [];
+        for (let offset = 0; offset < bytes.length; offset += 16) {
+          const chunk = bytes.slice(offset, offset + 16);
+          const hex = toHex(chunk, ' ').padEnd(47, ' ');
+          const ascii = Array.from(chunk, (b) =>
+            b >= 0x20 && b <= 0x7e ? String.fromCharCode(b) : '.',
+          ).join('');
+          lines.push(`0x${offset.toString(16).padStart(2, '0')}  ${hex}  |${ascii}|`);
+        }
+        return lines.join('\n');
+      }
+
+      function showEmpty() {
+        emptyEl?.classList.remove('hidden');
+        errorEl?.classList.add('hidden');
+        resultEl?.classList.add('hidden');
+        if (fileInput) fileInput.value = '';
+      }
+
+      function showError(name: string, totalSize: number, message: string, bytes?: Uint8Array) {
+        emptyEl?.classList.add('hidden');
+        resultEl?.classList.add('hidden');
+        errorEl?.classList.remove('hidden');
+        if (errorFileEl) errorFileEl.textContent = `${name} (${formatSize(totalSize)})`;
+        if (errorMsgEl) errorMsgEl.textContent = message;
+        if (errorBytesEl) {
+          errorBytesEl.textContent =
+            bytes && bytes.length > 0
+              ? `First ${Math.min(bytes.length, 8)} bytes: ${toHex(bytes.slice(0, 8), ' ')}`
+              : '';
+        }
+      }
+
+      function inspectHeaderBytes(name: string, totalSize: number, buffer: ArrayBuffer) {
+        const bytes = new Uint8Array(buffer);
+        if (bytes.byteLength < 56) {
+          showError(
+            name,
+            totalSize,
+            `File is shorter than the required 56-byte .mlk header (read ${bytes.byteLength} bytes).`,
+            bytes,
+          );
+          return;
+        }
+
+        const view = new DataView(buffer, 0, 56);
+        const magicValid =
+          view.getUint8(0) === 0x4d &&
+          view.getUint8(1) === 0x4c &&
+          view.getUint8(2) === 0x4b &&
+          view.getUint8(3) === 0x00;
+
+        if (!magicValid) {
+          showError(
+            name,
+            totalSize,
+            'Magic bytes do not match MLK\\0 (4D 4C 4B 00). This file is not a valid Malaka .mlk container.',
+            bytes,
+          );
+          return;
+        }
+
+        const version = view.getUint8(4);
+        const authMode = view.getUint8(5);
+        const kdfId = view.getUint8(6);
+        const cipherId = view.getUint8(7);
+        const mCost = view.getUint32(8, true);
+        const tCost = view.getUint32(12, true);
+        const pCost = view.getUint32(16, true);
+        const chunkSize = view.getUint32(20, true);
+        const salt = bytes.slice(24, 40);
+        const noncePrefix = bytes.slice(40, 56);
+
+        const knownV1 = version === 0x01 && kdfId === 0x01 && cipherId === 0x01 && authMode in AUTH_MODES;
+
+        emptyEl?.classList.add('hidden');
+        errorEl?.classList.add('hidden');
+        resultEl?.classList.remove('hidden');
+
+        if (statusDot && statusText) {
+          if (knownV1) {
+            statusDot.className = 'h-2 w-2 rounded-full bg-[#10b981]';
+            statusText.className = 'v2-mono text-[0.8125rem] text-[#10b981]';
+            statusText.textContent = 'Verified .mlk v1 header';
+          } else {
+            statusDot.className = 'h-2 w-2 rounded-full bg-[#eab308]';
+            statusText.className = 'v2-mono text-[0.8125rem] text-[#eab308]';
+            statusText.textContent = `Valid MLK\\0 magic · Unrecognized v${version} parameters`;
+          }
+        }
+
+        if (fileMetaEl) {
+          fileMetaEl.textContent = `${name} · ${formatSize(totalSize)}`;
+        }
+
+        const rows: ReadonlyArray<readonly [string, string, string]> = [
+          ['0x00..0x03', 'Magic', '4D 4C 4B 00 ("MLK\\0")'],
+          ['0x04', 'Format version', `0x${version.toString(16).padStart(2, '0').toUpperCase()} (v${version})`],
+          [
+            '0x05',
+            'Auth mode',
+            AUTH_MODES[authMode] ?? `0x${authMode.toString(16).padStart(2, '0').toUpperCase()} (unknown)`,
+          ],
+          [
+            '0x06',
+            'KDF algorithm',
+            KDF_IDS[kdfId] ?? `0x${kdfId.toString(16).padStart(2, '0').toUpperCase()} (unknown)`,
+          ],
+          [
+            '0x07',
+            'AEAD cipher',
+            CIPHER_IDS[cipherId] ?? `0x${cipherId.toString(16).padStart(2, '0').toUpperCase()} (unknown)`,
+          ],
+          [
+            '0x08..0x17',
+            'Argon2id & chunk',
+            `m=${mCost} KiB (${(mCost / 1024).toFixed(0)} MiB), t=${tCost}, p=${pCost}, chunk=${chunkSize} B`,
+          ],
+          ['0x18..0x27', 'Salt (16 B)', toHex(salt)],
+          ['0x28..0x37', 'Nonce prefix (16 B)', toHex(noncePrefix)],
+        ];
+
+        if (tableEl) {
+          tableEl.replaceChildren(
+            ...rows.map(([offset, label, value]) => {
+              const row = document.createElement('div');
+              row.className =
+                'grid grid-cols-1 gap-1 py-2.5 sm:grid-cols-[5.5rem_9.5rem_1fr] sm:items-baseline sm:gap-3';
+              const offEl = document.createElement('dt');
+              offEl.className = 'v2-mono text-[0.75rem] text-[#82828e]';
+              offEl.textContent = offset;
+              const lblEl = document.createElement('dd');
+              lblEl.className = 'text-[#a1a1aa]';
+              lblEl.textContent = label;
+              const valEl = document.createElement('dd');
+              valEl.className = 'v2-mono break-all text-[#eab308]';
+              valEl.textContent = value;
+              row.append(offEl, lblEl, valEl);
+              return row;
+            }),
+          );
+        }
+
+        if (rawHexEl) {
+          rawHexEl.textContent = formatHexDump(bytes);
+        }
+      }
+
+      async function handleFile(file: File) {
+        const sliceBuffer = await file.slice(0, 56).arrayBuffer();
+        inspectHeaderBytes(file.name, file.size, sliceBuffer);
+      }
+
+      function loadValidSample() {
+        const sample = new Uint8Array(56);
+        const view = new DataView(sample.buffer);
+        // Magic "MLK\0"
+        sample[0] = 0x4d;
+        sample[1] = 0x4c;
+        sample[2] = 0x4b;
+        sample[3] = 0x00;
+        // Version 1, Auth Passphrase (0x01), KDF Argon2id (0x01), Cipher XChaCha20-Poly1305 (0x01)
+        sample[4] = 0x01;
+        sample[5] = 0x01;
+        sample[6] = 0x01;
+        sample[7] = 0x01;
+        // KDF & chunk parameters (little-endian u32)
+        view.setUint32(8, 65536, true); // m_cost = 65536 KiB (64 MiB)
+        view.setUint32(12, 3, true); // t_cost = 3
+        view.setUint32(16, 4, true); // p_cost = 4
+        view.setUint32(20, 65536, true); // chunk_size = 65536 B (64 KiB)
+        // Fresh per-file CSPRNG salt (16 B) and nonce prefix (16 B)
+        crypto.getRandomValues(sample.subarray(24, 40));
+        crypto.getRandomValues(sample.subarray(40, 56));
+
+        inspectHeaderBytes('sample-passport-2026.mlk', 56, sample.buffer);
+      }
+
+      pickBtn?.addEventListener('click', () => fileInput?.click());
+      sampleBtn?.addEventListener('click', loadValidSample);
+      resetBtns.forEach((btn) => btn.addEventListener('click', showEmpty));
+
+      fileInput?.addEventListener('change', () => {
+        const file = fileInput.files?.[0];
+        if (file) void handleFile(file);
+      });
+
+      dropzone?.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dropzone.classList.add('dropzone-active');
+      });
+      dropzone?.addEventListener('dragleave', () => {
+        dropzone.classList.remove('dropzone-active');
+      });
+      dropzone?.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropzone.classList.remove('dropzone-active');
+        const file = e.dataTransfer?.files?.[0];
+        if (file) void handleFile(file);
+      });
+    </script>
+  </body>
+</html>

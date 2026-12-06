@@ -1,0 +1,455 @@
+---
+import interLatinWoff2 from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
+import geistMonoLatinWoff2 from '@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2?url';
+import '../styles/global.css';
+import '../styles/v2.css';
+
+import { RELEASE } from '../config/release';
+import Header from '../components/v2/Header.astro';
+import CommandPalette from '../components/v2/CommandPalette.astro';
+import DownloadDialog from '../components/DownloadDialog.astro';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const canonicalUrl = 'https://leonardobetti.github.io/malaka/changelog';
+const ogImageUrl = 'https://leonardobetti.github.io/malaka/og-image.png';
+const licenseUrl = `${RELEASE.repoUrl}/blob/main/LICENSE`;
+const title = 'Changelog and releases — Malaka';
+const description =
+  'Release history, verified binary bundles, wire format milestones, and the Release 2 roadmap for Malaka.';
+
+const latinFontFaces = `
+@font-face {
+  font-family: 'Inter Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('${interLatinWoff2}') format('woff2-variations');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+@font-face {
+  font-family: 'Geist Mono Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('${geistMonoLatinWoff2}') format('woff2-variations');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+`;
+---
+
+<!doctype html>
+<html lang="en" class="v2-root">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="robots" content="index, follow" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="theme-color" content="#08080a" />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="alternate" type="text/plain" href={`${base}/llms.txt`} title="Malaka LLM summary" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Malaka" />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Malaka changelog and releases" />
+
+    <!-- Twitter / X -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+
+    <!-- Icons & Preloaded Latin Variable Fonts -->
+    <link rel="icon" href={`${base}/malaka.svg`} type="image/svg+xml" />
+    <link rel="icon" href={`${base}/malaka.ico`} sizes="32x32" />
+    <link rel="preload" href={interLatinWoff2} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={geistMonoLatinWoff2} as="font" type="font/woff2" crossorigin />
+    <style set:html={latinFontFaces} />
+  </head>
+
+  <body>
+    <a
+      href="#main-content"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-[4px] focus:bg-white focus:px-3 focus:py-2 focus:text-[0.875rem] focus:font-medium focus:text-[#08080a]"
+    >
+      Skip to main content
+    </a>
+
+    <Header />
+
+    <main id="main-content">
+      <section class="pt-12 pb-10 sm:pt-16 sm:pb-12">
+        <div class="mx-auto max-w-[1280px] px-5 sm:px-8">
+          <div class="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <h1
+                class="font-[510] tracking-[-0.025em] text-[#ededef]"
+                style="font-size: var(--v2-fs-h1); line-height: 1.08;"
+              >
+                Changelog and releases
+              </h1>
+              <p class="v2-lead mt-3 max-w-[54ch]">
+                Shipped releases, checksum-verified desktop and CLI artifacts, and planned work for
+                Release 2.
+              </p>
+            </div>
+
+            <div
+              role="group"
+              aria-label="Filter releases by status"
+              class="inline-flex shrink-0 self-start rounded-[6px] border border-white/[0.08] bg-[#0e0e10] p-1 sm:self-auto"
+            >
+              <button
+                type="button"
+                data-filter="all"
+                aria-pressed="true"
+                class="cursor-pointer rounded-[4px] bg-[#141418] px-3 py-1.5 text-[0.8125rem] font-medium text-[#ededef] transition-colors duration-100"
+              >
+                All
+              </button>
+              <button
+                type="button"
+                data-filter="shipped"
+                aria-pressed="false"
+                class="cursor-pointer rounded-[4px] px-3 py-1.5 text-[0.8125rem] font-medium text-[#82828e] transition-colors duration-100 hover:text-[#ededef]"
+              >
+                Shipped
+              </button>
+              <button
+                type="button"
+                data-filter="planned"
+                aria-pressed="false"
+                class="cursor-pointer rounded-[4px] px-3 py-1.5 text-[0.8125rem] font-medium text-[#82828e] transition-colors duration-100 hover:text-[#ededef]"
+              >
+                Planned
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="border-t border-white/[0.08]">
+        <div class="mx-auto max-w-[1280px] divide-y divide-white/[0.08] px-5 sm:px-8">
+          <!-- v0.1.0-beta.2 -->
+          <article
+            id="v0.1.0-beta.2"
+            data-release-status="shipped"
+            class="grid gap-8 py-12 sm:py-16 lg:grid-cols-12 lg:gap-12"
+          >
+            <div class="lg:col-span-4">
+              <div class="lg:sticky lg:top-[84px]">
+                <div class="flex flex-wrap items-center gap-2.5">
+                  <span class="v2-mono text-[1rem] font-medium text-[#eab308]">
+                    {RELEASE.version}
+                  </span>
+                  <span
+                    class="v2-mono inline-flex items-center gap-1.5 rounded-[4px] border border-[#10b981]/30 bg-[#10b981]/10 px-2 py-0.5 text-[0.75rem] text-[#10b981]"
+                  >
+                    <span class="h-1.5 w-1.5 rounded-full bg-[#10b981]" aria-hidden="true"></span>
+                    Current
+                  </span>
+                </div>
+
+                <p class="mt-2 text-[0.875rem] text-[#82828e]">Public beta</p>
+
+                <div class="mt-5 flex flex-wrap gap-2">
+                  <a
+                    href={RELEASE.releasesUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="v2-btn-ghost inline-flex items-center px-3 py-1.5 text-[0.8125rem] no-underline"
+                  >
+                    GitHub release
+                  </a>
+                  <a
+                    href={RELEASE.checksumsUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="v2-btn-ghost v2-mono inline-flex items-center px-3 py-1.5 text-[0.75rem] no-underline"
+                  >
+                    SHA256SUMS.txt
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            <div class="lg:col-span-8">
+              <h2 class="v2-h3">Unified desktop and CLI release bundles</h2>
+              <p class="v2-body mt-2.5 max-w-[64ch]">
+                Ships <span class="v2-mono text-[#ededef]">malaka-desktop</span> (Rust + GPUI) and{' '}
+                <span class="v2-mono text-[#ededef]">malaka-cli</span> (Rust + Ratatui) together
+                across macOS, Linux, and Windows, with SHA-256 verification and compile-time offline
+                enforcement.
+              </p>
+
+              <div class="mt-6 rounded-[6px] border border-white/[0.08] bg-[#0e0e10]">
+                <ul class="divide-y divide-white/[0.08] text-[0.9375rem] text-[#a1a1aa]">
+                  <li class="p-4 sm:px-5">
+                    <span class="font-medium text-[#ededef]">Desktop bundles:</span>{' '}
+                    Prebuilt <span class="v2-mono text-[#ededef]">malaka-desktop</span> apps for
+                    macOS (Apple Silicon and Intel), Linux (AppImage), and Windows (
+                    <span class="v2-mono text-[0.8125rem] text-[#eab308]">
+                      {RELEASE.downloads.windowsX64.filename}
+                    </span>
+                    ).
+                  </li>
+                  <li class="p-4 sm:px-5">
+                    <span class="font-medium text-[#ededef]">Terminal interface:</span>{' '}
+                    Unified <span class="v2-mono text-[#ededef]">malaka-cli</span> binary built with
+                    Ratatui, supporting interactive navigation alongside{' '}
+                    <span class="v2-mono text-[#ededef]">lock</span>,{' '}
+                    <span class="v2-mono text-[#ededef]">inspect</span>, and{' '}
+                    <span class="v2-mono text-[#ededef]">unlock</span> subcommands.
+                  </li>
+                  <li class="p-4 sm:px-5">
+                    <span class="font-medium text-[#ededef]">Verified installation:</span>{' '}
+                    Shell installer verifies every download against{' '}
+                    <span class="v2-mono text-[#ededef]">SHA256SUMS.txt</span> and accepts{' '}
+                    <span class="v2-mono text-[#eab308]">--with-desktop</span> to install both
+                    binaries. Includes a Homebrew formula for macOS and Linux.
+                  </li>
+                  <li class="p-4 sm:px-5">
+                    <span class="font-medium text-[#ededef]">Offline enforcement:</span>{' '}
+                    CI enforces <span class="v2-mono text-[#ededef]">deny.toml</span> at compile
+                    time to block networking and TLS crates from entering the dependency graph.
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </article>
+
+          <!-- v0.1.0-beta.1 -->
+          <article
+            id="v0.1.0-beta.1"
+            data-release-status="shipped"
+            class="grid gap-8 py-12 sm:py-16 lg:grid-cols-12 lg:gap-12"
+          >
+            <div class="lg:col-span-4">
+              <div class="lg:sticky lg:top-[84px]">
+                <div class="flex flex-wrap items-center gap-2.5">
+                  <span class="v2-mono text-[1rem] font-medium text-[#eab308]">v0.1.0-beta.1</span>
+                  <span
+                    class="v2-mono inline-flex items-center rounded-[4px] border border-white/[0.1] bg-[#0e0e10] px-2 py-0.5 text-[0.75rem] text-[#a1a1aa]"
+                  >
+                    Shipped
+                  </span>
+                </div>
+
+                <p class="mt-2 text-[0.875rem] text-[#82828e]">Initial public beta</p>
+
+                <div class="mt-5 flex flex-wrap gap-2">
+                  <a
+                    href={RELEASE.specUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="v2-btn-ghost v2-mono inline-flex items-center px-3 py-1.5 text-[0.75rem] no-underline"
+                  >
+                    SPEC.md
+                  </a>
+                  <a
+                    href={RELEASE.securityUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="v2-btn-ghost v2-mono inline-flex items-center px-3 py-1.5 text-[0.75rem] no-underline"
+                  >
+                    SECURITY.md
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            <div class="lg:col-span-8">
+              <h2 class="v2-h3">Initial .mlk v1 wire format and security baseline</h2>
+              <p class="v2-body mt-2.5 max-w-[64ch]">
+                Established the standalone <span class="v2-mono text-[#ededef]">.mlk</span> v1
+                container format, memory-safety constraints, and public security documentation.
+              </p>
+
+              <div class="mt-6 rounded-[6px] border border-white/[0.08] bg-[#0e0e10]">
+                <ul class="divide-y divide-white/[0.08] text-[0.9375rem] text-[#a1a1aa]">
+                  <li class="p-4 sm:px-5">
+                    <span class="font-medium text-[#ededef]">Streaming AEAD format:</span>{' '}
+                    Encrypts files in 64 KiB authenticated chunks with{' '}
+                    <span class="v2-mono text-[#ededef]">XChaCha20-Poly1305</span> and binds the
+                    56-byte header as AEAD AAD.
+                  </li>
+                  <li class="p-4 sm:px-5">
+                    <span class="font-medium text-[#ededef]">Key derivation and metadata:</span>{' '}
+                    Derives keys with <span class="v2-mono text-[#ededef]">Argon2id</span> (64 MiB
+                    RAM) and encrypts the original filename and extension inside Chunk 0.
+                  </li>
+                  <li class="p-4 sm:px-5">
+                    <span class="font-medium text-[#ededef]">Memory hygiene:</span>{' '}
+                    Enables <span class="v2-mono text-[#ededef]">#![forbid(unsafe_code)]</span>{' '}
+                    across the Rust workspace and wraps key material in{' '}
+                    <span class="v2-mono text-[#ededef]">zeroize::Zeroizing</span> buffers.
+                  </li>
+                  <li class="p-4 sm:px-5">
+                    <span class="font-medium text-[#ededef]">Published specification:</span>{' '}
+                    Documented the binary layout and threat model in{' '}
+                    <span class="v2-mono text-[#ededef]">SPEC.md</span> and{' '}
+                    <span class="v2-mono text-[#ededef]">SECURITY.md</span>.
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </article>
+
+          <!-- Release 2 -->
+          <article
+            id="release-2"
+            data-release-status="planned"
+            class="grid gap-8 py-12 sm:py-16 lg:grid-cols-12 lg:gap-12"
+          >
+            <div class="lg:col-span-4">
+              <div class="lg:sticky lg:top-[84px]">
+                <div class="flex flex-wrap items-center gap-2.5">
+                  <span class="v2-mono text-[1rem] font-medium text-[#eab308]">Release 2</span>
+                  <span
+                    class="v2-mono inline-flex items-center rounded-[4px] border border-white/[0.1] bg-[#0e0e10] px-2 py-0.5 text-[0.75rem] text-[#82828e]"
+                  >
+                    Planned
+                  </span>
+                </div>
+
+                <p class="mt-2 text-[0.875rem] text-[#82828e]">Forward-compatible roadmap</p>
+              </div>
+            </div>
+
+            <div class="lg:col-span-8">
+              <h2 class="v2-h3">Mobile apps and hardware unlock</h2>
+              <p class="v2-body mt-2.5 max-w-[64ch]">
+                The <span class="v2-mono text-[#ededef]">.mlk</span> v1 header already reserves
+                authentication mode bytes for hardware keys and device PINs so files locked today
+                remain compatible.
+              </p>
+
+              <div class="mt-6 rounded-[6px] border border-white/[0.08] bg-[#0e0e10]">
+                <ul class="divide-y divide-white/[0.08] text-[0.9375rem] text-[#a1a1aa]">
+                  <li class="p-4 sm:px-5">
+                    <span class="font-medium text-[#ededef]">Native iOS and Android apps:</span>{' '}
+                    Share <span class="v2-mono text-[#ededef]">malaka-core</span> via{' '}
+                    <span class="v2-mono text-[#ededef]">UniFFI</span> so files locked on desktop
+                    unlock on mobile.
+                  </li>
+                  <li class="p-4 sm:px-5">
+                    <span class="font-medium text-[#ededef]">USB FIDO2 hardware keys:</span>{' '}
+                    Unlock files with physical security keys using{' '}
+                    <span class="v2-mono text-[#ededef]">hmac-secret</span> (header{' '}
+                    <span class="v2-mono text-[#eab308]">auth_mode 0x02</span>).
+                  </li>
+                  <li class="p-4 sm:px-5">
+                    <span class="font-medium text-[#ededef]">Local device PIN:</span>{' '}
+                    Store PIN-backed unlock material in platform secure storage (header{' '}
+                    <span class="v2-mono text-[#eab308]">auth_mode 0x03</span>).
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <footer class="border-t border-white/[0.08] py-10">
+      <div class="mx-auto max-w-[1280px] px-5 sm:px-8">
+        <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <a
+              href={`${base}/`}
+              class="block text-[0.9375rem] font-semibold text-[#ededef] no-underline transition-opacity duration-100 hover:opacity-85"
+            >
+              Malaka
+            </a>
+            <span class="mt-0.5 block text-[0.75rem] text-[#82828e]">
+              built by{' '}
+              <a
+                href="https://leonardobetti.co.uk"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="text-[#a1a1aa] underline decoration-white/20 underline-offset-2 transition-colors duration-100 hover:text-[#ededef] hover:decoration-white/50"
+              >
+                Leonardo Betti
+              </a>
+            </span>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-6 text-[0.875rem] text-[#82828e]">
+            <a
+              href={`${base}/`}
+              class="no-underline transition-colors duration-100 hover:text-[#ededef]"
+            >
+              Home
+            </a>
+            <a
+              href={`${base}/spec`}
+              class="no-underline transition-colors duration-100 hover:text-[#ededef]"
+            >
+              Spec
+            </a>
+            <a
+              href={RELEASE.repoUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="no-underline transition-colors duration-100 hover:text-[#ededef]"
+            >
+              GitHub
+            </a>
+            <a
+              href={RELEASE.releasesUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="no-underline transition-colors duration-100 hover:text-[#ededef]"
+            >
+              Releases
+            </a>
+            <a
+              href={licenseUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="v2-mono no-underline transition-colors duration-100 hover:text-[#ededef]"
+            >
+              AGPL
+            </a>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+    <DownloadDialog />
+    <CommandPalette />
+
+    <script>
+      const header = document.getElementById('v2-header');
+      const syncHeader = () => header?.classList.toggle('is-scrolled', window.scrollY > 10);
+      syncHeader();
+      window.addEventListener('scroll', syncHeader, { passive: true });
+
+      const buttons = document.querySelectorAll<HTMLButtonElement>('[data-filter]');
+      const entries = document.querySelectorAll<HTMLElement>('[data-release-status]');
+      buttons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const target = btn.dataset.filter ?? 'all';
+          buttons.forEach((b) => {
+            const active = b === btn;
+            b.setAttribute('aria-pressed', String(active));
+            b.classList.toggle('bg-[#141418]', active);
+            b.classList.toggle('text-[#ededef]', active);
+            b.classList.toggle('text-[#82828e]', !active);
+          });
+          entries.forEach((el) => {
+            el.hidden = target !== 'all' && el.dataset.releaseStatus !== target;
+          });
+        });
+      });
+    </script>
+  </body>
+</html>

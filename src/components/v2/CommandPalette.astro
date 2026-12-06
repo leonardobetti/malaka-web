@@ -1,0 +1,233 @@
+---
+import { RELEASE } from '../../config/release';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+const actions = [
+  { group: 'Navigate', label: 'Home', hint: '/', type: 'link', value: `${base}/` },
+  {
+    group: 'Navigate',
+    label: 'Interactive .mlk Spec Explorer',
+    hint: '/spec',
+    type: 'link',
+    value: `${base}/spec`,
+  },
+  {
+    group: 'Navigate',
+    label: 'Changelog and releases',
+    hint: '/changelog',
+    type: 'link',
+    value: `${base}/changelog`,
+  },
+  { group: 'Actions', label: 'Download Malaka', hint: RELEASE.version, type: 'download', value: '' },
+  {
+    group: 'Actions',
+    label: 'Copy Homebrew install command',
+    hint: 'brew',
+    type: 'copy',
+    value: RELEASE.commands.homebrew,
+  },
+  {
+    group: 'Actions',
+    label: 'Copy shell installer command',
+    hint: 'curl',
+    type: 'copy',
+    value: RELEASE.commands.installCli,
+  },
+  {
+    group: 'References',
+    label: 'GitHub repository',
+    hint: 'external',
+    type: 'external',
+    value: RELEASE.repoUrl,
+  },
+  {
+    group: 'References',
+    label: 'Wire specification (SPEC.md)',
+    hint: 'external',
+    type: 'external',
+    value: RELEASE.specUrl,
+  },
+  {
+    group: 'References',
+    label: 'Threat model (SECURITY.md)',
+    hint: 'external',
+    type: 'external',
+    value: RELEASE.securityUrl,
+  },
+  {
+    group: 'References',
+    label: 'LLM summary (llms.txt)',
+    hint: 'plain text',
+    type: 'external',
+    value: `${base}/llms.txt`,
+  },
+] as const;
+---
+
+<dialog id="cmd-dialog" class="cmd-dialog" aria-label="Command menu">
+  <div class="flex items-center border-b border-white/[0.08] px-4 py-3">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" class="mr-3 shrink-0 text-[#82828e]" aria-hidden="true">
+      <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.8" />
+      <path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+    </svg>
+    <input
+      id="cmd-input"
+      type="text"
+      autocomplete="off"
+      spellcheck="false"
+      placeholder="Jump to page, copy command, or open docs..."
+      class="w-full bg-transparent text-[0.9375rem] text-[#ededef] placeholder:text-[#82828e] focus:outline-none"
+    />
+    <kbd class="v2-mono ml-2 rounded-[3px] border border-white/[0.1] bg-[#141418] px-1.5 py-0.5 text-[0.6875rem] text-[#82828e]">
+      Esc
+    </kbd>
+  </div>
+
+  <div id="cmd-list" class="max-h-[340px] overflow-y-auto p-2" role="listbox" aria-label="Commands">
+    {
+      actions.map((act, idx) => (
+        <button
+          type="button"
+          role="option"
+          aria-selected={idx === 0 ? 'true' : 'false'}
+          data-cmd-item
+          data-cmd-type={act.type}
+          data-cmd-value={act.value}
+          data-cmd-search={`${act.group} ${act.label} ${act.hint}`.toLowerCase()}
+          class:list={[
+            'flex w-full cursor-pointer items-center justify-between rounded-[5px] px-3 py-2.5 text-left text-[0.875rem] transition-colors duration-75',
+            idx === 0 ? 'bg-[#1a1a20] text-[#ededef]' : 'text-[#a1a1aa] hover:bg-[#141418] hover:text-[#ededef]',
+          ]}
+        >
+          <span class="truncate">{act.label}</span>
+          <span class="v2-mono ml-3 shrink-0 text-[0.75rem] text-[#82828e]">{act.hint}</span>
+        </button>
+      ))
+    }
+    <p id="cmd-empty" class="hidden px-3 py-6 text-center text-[0.875rem] text-[#82828e]">
+      No matching commands.
+    </p>
+  </div>
+
+  <div class="flex items-center justify-between border-t border-white/[0.08] bg-[#0b0b0d] px-4 py-2 v2-mono text-[0.7rem] text-[#82828e]">
+    <span>↑↓ navigate · Enter run</span>
+    <span id="cmd-status">0 external requests</span>
+  </div>
+</dialog>
+
+<script>
+  const cmdDialog = document.getElementById('cmd-dialog') as HTMLDialogElement | null;
+  const cmdInput = document.getElementById('cmd-input') as HTMLInputElement | null;
+  const cmdEmpty = document.getElementById('cmd-empty');
+  const cmdStatus = document.getElementById('cmd-status');
+  const cmdItems = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-cmd-item]'));
+
+  let activeIdx = 0;
+
+  function visibleItems(): HTMLButtonElement[] {
+    return cmdItems.filter((el) => !el.classList.contains('hidden'));
+  }
+
+  function highlight(index: number) {
+    const vis = visibleItems();
+    if (vis.length === 0) return;
+    activeIdx = ((index % vis.length) + vis.length) % vis.length;
+    cmdItems.forEach((el) => {
+      const isSelected = el === vis[activeIdx];
+      el.setAttribute('aria-selected', String(isSelected));
+      el.classList.toggle('bg-[#1a1a20]', isSelected);
+      el.classList.toggle('text-[#ededef]', isSelected);
+      el.classList.toggle('text-[#a1a1aa]', !isSelected);
+    });
+    vis[activeIdx]?.scrollIntoView({ block: 'nearest' });
+  }
+
+  function openCmd() {
+    if (!cmdDialog) return;
+    if (cmdInput) cmdInput.value = '';
+    cmdItems.forEach((el) => el.classList.remove('hidden'));
+    cmdEmpty?.classList.add('hidden');
+    if (cmdStatus) cmdStatus.textContent = '0 external requests';
+    cmdDialog.showModal();
+    highlight(0);
+    cmdInput?.focus();
+  }
+
+  async function runItem(el: HTMLButtonElement) {
+    const type = el.dataset.cmdType;
+    const val = el.dataset.cmdValue ?? '';
+
+    if (type === 'link' && val) {
+      cmdDialog?.close();
+      window.location.href = val;
+    } else if (type === 'external' && val) {
+      cmdDialog?.close();
+      window.open(val, '_blank', 'noopener,noreferrer');
+    } else if (type === 'download') {
+      cmdDialog?.close();
+      const dl = document.getElementById('download-dialog') as HTMLDialogElement | null;
+      dl?.showModal();
+    } else if (type === 'copy' && val) {
+      try {
+        await navigator.clipboard.writeText(val);
+        if (cmdStatus) cmdStatus.textContent = 'Copied to clipboard';
+        window.setTimeout(() => cmdDialog?.close(), 450);
+      } catch {
+        cmdDialog?.close();
+      }
+    }
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-open-cmd]').forEach((btn) => {
+    btn.addEventListener('click', openCmd);
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      if (cmdDialog?.open) cmdDialog.close();
+      else openCmd();
+    }
+  });
+
+  cmdInput?.addEventListener('input', () => {
+    const q = cmdInput.value.trim().toLowerCase();
+    let count = 0;
+    cmdItems.forEach((el) => {
+      const match = !q || (el.dataset.cmdSearch ?? '').includes(q);
+      el.classList.toggle('hidden', !match);
+      if (match) count++;
+    });
+    cmdEmpty?.classList.toggle('hidden', count > 0);
+    highlight(0);
+  });
+
+  cmdDialog?.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      highlight(activeIdx + 1);
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      highlight(activeIdx - 1);
+    } else if (e.key === 'Enter') {
+      const vis = visibleItems();
+      if (vis[activeIdx]) {
+        e.preventDefault();
+        runItem(vis[activeIdx]);
+      }
+    }
+  });
+
+  cmdDialog?.addEventListener('click', (e) => {
+    if (e.target === cmdDialog) cmdDialog.close();
+  });
+
+  cmdItems.forEach((el) => {
+    el.addEventListener('click', () => runItem(el));
+    el.addEventListener('mouseenter', () => {
+      const idx = visibleItems().indexOf(el);
+      if (idx >= 0) highlight(idx);
+    });
+  });
+</script>

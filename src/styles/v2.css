@@ -1,5 +1,9 @@
 /* Malaka v2 — Zeron + Linear restrained dark design system (scoped to html.v2-root) */
 
+@view-transition {
+  navigation: auto;
+}
+
 html.v2-root {
   --v2-bg: #08080a;
   --v2-surface: #0e0e10;
@@ -365,6 +369,44 @@ html.v2-root .beam-frame::before {
 
 .v2-header.is-scrolled {
   border-bottom-color: var(--v2-border);
+}
+
+/* Command Palette (<dialog> native) */
+dialog.cmd-dialog {
+  margin: min(14vh, 120px) auto auto;
+  padding: 0;
+  width: min(560px, calc(100vw - 24px));
+  max-height: min(72dvh, 480px);
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 8px;
+  background-color: #0e0e10;
+  color: #ededef;
+  box-shadow: 0 24px 72px -12px rgba(0, 0, 0, 0.85);
+  opacity: 0;
+  transform: translateY(-6px) scale(0.99);
+  transition:
+    opacity 120ms ease,
+    transform 120ms ease,
+    overlay 120ms allow-discrete,
+    display 120ms allow-discrete;
+}
+
+dialog.cmd-dialog[open] {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+@starting-style {
+  dialog.cmd-dialog[open] {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.99);
+  }
+}
+
+dialog.cmd-dialog::backdrop {
+  background-color: rgba(4, 4, 6, 0.72);
+  backdrop-filter: blur(4px);
 }
 
 @media (prefers-reduced-motion: reduce) {

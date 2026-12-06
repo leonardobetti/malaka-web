@@ -3,6 +3,8 @@
 > Offline, open-source single-file encryption built in Rust. Lock any file into a standalone `.mlk` file on your computer before uploading to cloud storage or USB drives.
 
 - Website: https://leonardobetti.github.io/malaka/
+- Interactive .mlk Spec Explorer: https://leonardobetti.github.io/malaka/spec
+- Changelog: https://leonardobetti.github.io/malaka/changelog
 - Repository: https://github.com/leonardobetti/malaka
 - Latest release: v0.1.0-beta.2 (https://github.com/leonardobetti/malaka/releases/tag/v0.1.0-beta.2)
 - License: AGPL-3.0-only (https://github.com/leonardobetti/malaka/blob/main/LICENSE)
