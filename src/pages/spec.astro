@@ -15,7 +15,7 @@ const ogImageUrl = 'https://leonardobetti.github.io/malaka/og-image.png';
 const title = '.mlk Wire Format & Offline Header Inspector — Malaka';
 const description =
   'Interactive 56-byte .mlk container specification explorer and local browser header inspector for Malaka. Inspect magic bytes, Argon2id parameters, salt, and XChaCha20-Poly1305 nonce prefix offline.';
-const licenseUrl = `${RELEASE.repoUrl}/blob/main/LICENSE`;
+const licenseUrl = RELEASE.licenseUrl;
 
 const latinFontFaces = `
 @font-face {
@@ -525,7 +525,7 @@ const hexRows = [0, 16, 32, 48].map((rowStart) => {
               <div id="inspector-empty" class="flex h-full min-h-[260px] flex-col justify-center">
                 <div class="v2-mono text-[0.75rem] text-[#82828e]">Waiting for file</div>
                 <p class="mt-2 max-w-[46ch] text-[0.9375rem] text-[#a1a1aa]">
-                  Select a local <span class="v2-mono text-[#eab308]">.mlk</span> container or click
+                  Select a local <span class="v2-mono text-[#eab308]">.mlk</span> container or click{' '}
                   <span class="text-[#ededef]">Load valid sample .mlk</span> to decode the 56-byte
                   header and inspect every field.
                 </p>
@@ -622,14 +622,14 @@ const hexRows = [0, 16, 32, 48].map((rowStart) => {
     <footer class="border-t border-white/[0.08] py-10">
       <div class="mx-auto max-w-[1280px] px-5 sm:px-8">
         <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div>
+          <div class="flex flex-wrap items-baseline gap-2.5">
             <a
               href={`${base}/`}
-              class="block text-[0.9375rem] font-semibold text-[#ededef] no-underline hover:opacity-85"
+              class="text-[0.9375rem] font-semibold text-[#ededef] no-underline transition-opacity duration-100 hover:opacity-85"
             >
               Malaka
             </a>
-            <span class="mt-0.5 block text-[0.75rem] text-[#82828e]">
+            <span class="text-[0.75rem] text-[#82828e]">
               built by{' '}
               <a
                 href="https://leonardobetti.co.uk"
