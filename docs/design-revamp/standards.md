@@ -5,13 +5,17 @@ Canvases: docs/design-revamp/taste-canvases/zeron/index.html, docs/design-revamp
 
 ## Typography
 
-**Display & Body:** Inter Variable (SIL OFL, @fontsource-variable/inter, already in project)  
-**Monospace:** Geist Mono (SIL OFL, @fontsource/geist-mono)  
-**Remove:** Bricolage Grotesque, JetBrains Mono Variable
+**Display & Body:** Inter Variable (SIL OFL, @fontsource-variable/inter, already in package.json)  
+**Monospace:** Geist Mono (SIL OFL, @fontsource/geist-mono, needs install)  
+**Currently live (to remove):** Bricolage Grotesque Variable, JetBrains Mono Variable
 
 Rationale: Zeron uses Geist and Geist Mono natively. Linear uses Inter Variable and Berkeley Mono. We adopt Inter Variable (professional choice both references demonstrate) and Geist Mono (Zeron's choice, open source).
 
+Font loading: Self-host via @fontsource-variable with preload links, font-display: swap, and fallback metrics to limit CLS.
+
 ## Fluid Type Scale (375px to 1440px viewports)
+
+Single source of truth for all clamp() values used in @theme and utilities.
 
 ```css
 /* Display (Hero) */
@@ -67,8 +71,15 @@ font-family: 'Geist Mono', monospace;
 
 ## Colors (Dark Theme)
 
-Zeron purple #9277b0 as accent (measured from Zeron).  
-Contrast check: 5.23:1 on #08080a, 5.04:1 on #0e0e10 (both pass WCAG 2.2 AA for normal text 4.5:1 minimum).
+Zeron purple #9277b0 as accent (measured from Zeron).
+
+**Contrast verification:**
+- Accent #9277b0 on #08080a background: 5.23:1 (passes WCAG 2.2 AA for normal text 4.5:1 minimum)
+- Accent #9277b0 on #0e0e10 surface: 5.04:1 (passes WCAG 2.2 AA for normal text)
+- White #ffffff on accent #9277b0: 3.83:1 (fails AA for normal text, passes for large text/UI)
+- Text #ededef on accent #9277b0: 3.27:1 (fails AA for normal text)
+
+**Usage rule:** Use accent #9277b0 for accent text on dark backgrounds, borders, focus rings, and large text (18pt+). Never use normal-size text (white or #ededef) on accent-filled buttons or surfaces (fails contrast). For accent buttons, use accent as the border/text color on dark background, not as fill.
 
 ```css
 :root {
@@ -87,7 +98,7 @@ Contrast check: 5.23:1 on #08080a, 5.04:1 on #0e0e10 (both pass WCAG 2.2 AA for 
   --color-border: rgba(255, 255, 255, 0.08);
   --color-border-strong: rgba(255, 255, 255, 0.12);
   
-  /* Accent (Zeron purple, passes WCAG AA) */
+  /* Accent (Zeron purple, passes WCAG AA on dark backgrounds) */
   --color-accent: #9277b0;
   --color-accent-hover: #a689c0;
   --color-accent-soft: rgba(146, 119, 176, 0.64);
@@ -157,49 +168,57 @@ Contrast check: 5.23:1 on #08080a, 5.04:1 on #0e0e10 (both pass WCAG 2.2 AA for 
 }
 ```
 
-## Tailwind Theme Configuration
+## Tailwind v4 @theme Block
 
-```js
-module.exports = {
-  theme: {
-    extend: {
-      colors: {
-        'bg': '#08080a',
-        'surface': '#0e0e10',
-        'surface-raised': '#141415',
-        'text': '#ededef',
-        'text-secondary': 'rgba(237, 237, 239, 0.64)',
-        'text-muted': 'rgba(237, 237, 239, 0.46)',
-        'border': 'rgba(255, 255, 255, 0.08)',
-        'border-strong': 'rgba(255, 255, 255, 0.12)',
-        'accent': '#9277b0',
-        'accent-hover': '#a689c0',
-        'success': '#27a644',
-        'error': '#f34e52',
-      },
-      fontFamily: {
-        sans: ['Inter Variable', 'system-ui', 'sans-serif'],
-        mono: ['Geist Mono', 'monospace'],
-      },
-      spacing: {
-        '18': '4.5rem',
-        '22': '5.5rem',
-      },
-      borderRadius: {
-        'sm': '4px',
-        'md': '6px',
-        'lg': '8px',
-        'xl': '12px',
-        'pill': '9999px',
-      },
-      transitionDuration: {
-        '120': '120ms',
-      },
-      transitionTimingFunction: {
-        'out-quad': 'cubic-bezier(0.25, 0.46, 0.45, 0.94)',
-      },
-    },
-  },
+Repo uses Tailwind v4 with @import "tailwindcss" and @theme in global.css via @tailwindcss/vite. No tailwind.config.js.
+
+```css
+@import "tailwindcss";
+@source "../";
+
+@theme {
+  /* Backgrounds */
+  --color-bg: #08080a;
+  --color-surface: #0e0e10;
+  --color-surface-raised: #141415;
+  --color-elevated: #161718;
+  
+  /* Text */
+  --color-text: #ededef;
+  --color-text-secondary: rgba(237, 237, 239, 0.64);
+  --color-text-muted: rgba(237, 237, 239, 0.46);
+  
+  /* Borders */
+  --color-border: rgba(255, 255, 255, 0.08);
+  --color-border-strong: rgba(255, 255, 255, 0.12);
+  
+  /* Accent (Zeron purple) */
+  --color-accent: #9277b0;
+  --color-accent-hover: #a689c0;
+  
+  /* Semantic */
+  --color-success: #27a644;
+  --color-error: #f34e52;
+  --color-warning: #f0bf00;
+  
+  /* Fonts (self-hosted via @fontsource-variable) */
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, monospace;
+  
+  /* Radii */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  
+  /* Fluid Typography (single source, matches above) */
+  --text-display: clamp(2.25rem, 1.25rem + 4vw, 4rem);
+  --text-h1: clamp(1.875rem, 1rem + 3.5vw, 3rem);
+  --text-h2: clamp(1.5rem, 0.875rem + 2.5vw, 2.375rem);
+  --text-h3: clamp(1.125rem, 0.875rem + 1vw, 1.5rem);
+  --text-body: clamp(0.9375rem, 0.875rem + 0.25vw, 1rem);
+  --text-sm: clamp(0.8125rem, 0.8125rem, 0.875rem);
+  --text-mono: clamp(0.75rem, 0.75rem + 0.1vw, 0.875rem);
 }
 ```
 
@@ -208,22 +227,30 @@ module.exports = {
 **Inter Variable:**
 - Source: @fontsource-variable/inter (npm)
 - License: SIL Open Font License 1.1
-- Already installed in project
+- Already in package.json
+- Self-hosted, preloaded with font-display: swap
 
 **Geist Mono:**
 - Source: @fontsource/geist-mono (npm)
 - License: SIL Open Font License 1.1
-- Needs installation: npm install @fontsource/geist-mono
+- Needs installation
+- Self-hosted, preloaded with font-display: swap
+
+**To Remove:**
+- Bricolage Grotesque Variable (currently live in package.json, @font-face, preload, imports)
+- JetBrains Mono Variable (currently live in package.json, @font-face, preload, imports)
 
 ## Implementation Summary
 
 Key changes from current Malaka site:
-1. Typography: Remove Bricolage Grotesque and JetBrains Mono, use Inter Variable + Geist Mono
-2. Colors: Dark theme (#08080a bg), hairline borders, Zeron purple accent #9277b0
+1. Typography: Remove Bricolage Grotesque and JetBrains Mono (currently live), keep Inter Variable, add Geist Mono
+2. Colors: Dark theme (#08080a bg), hairline borders, Zeron purple accent #9277b0 (use for text/borders/focus only, not fills)
 3. Spacing: 8px base system, generous section spacing
 4. Radii: 4-8px maximum (except pill buttons)
 5. Shadows: Minimal, prefer borders
 6. Motion: 100-120ms, color/background only
 7. Weights: 400-550 range
+8. Tailwind: v4 with @theme block in global.css (no tailwind.config.js)
+9. Remove duplicate design layers: global.css @theme vs index.astro overrides (--color-* and --m-* sets), two type scales
 
 All values extracted from actual sites via measure.mjs and verified for WCAG 2.2 AA compliance.
