@@ -3,72 +3,94 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Taste · SOURCE</title>
-<!-- Fonts the items use. Load them here, not inside templates: @font-face in a shadow root is ignored. -->
-<!-- <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500&display=swap"> -->
+<title>Taste · Linear</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;510;590&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
 <style>
-  /* The canvas around the pieces, never the pieces themselves. */
-  :root { --canvas: #e9e9ec; --canvas-ink: #6e6e73; }
-  /* The taste's values, named by role. Pieces use these, so they can be lifted in one go. */
+  :root { --canvas: #141414; --canvas-ink: #8a8a8a; --canvas-ink-strong: #ededed; --canvas-panel: rgba(28,28,28,.92); --canvas-line: rgba(255,255,255,.1); }
   :root {
-    --taste-ground: #fafaf9;
-    --taste-ink: #111;
-    --taste-ink-soft: #57534e;
-    --taste-line: #e7e5e4;
-    --taste-sans: system-ui, sans-serif;
-    --taste-ease: cubic-bezier(.2,.8,.2,1);
+    --taste-ground: #08090a;
+    --taste-surface: #0f1011;
+    --taste-surface-alt: #101112;
+    --taste-ink: #d0d6e0;
+    --taste-ink-soft: #8a8f98;
+    --taste-ink-muted: #62666d;
+    --taste-line: rgba(255,255,255,0.08);
+    --taste-line-strong: rgba(255,255,255,0.12);
+    --taste-accent: #5e6ad2;
+    --taste-success: #27a644;
+    --taste-sans: 'Inter', system-ui, sans-serif;
+    --taste-mono: 'JetBrains Mono', monospace;
+    --taste-radius-sm: 4px;
+    --taste-radius-md: 8px;
+    --taste-radius-lg: 12px;
+    --taste-radius-pill: 9999px;
+    --taste-ease: cubic-bezier(0.25, 0.46, 0.45, 0.94);
   }
 </style>
 <script src="canvas.js"></script>
 </head>
 <body>
 <!--
-TASTE · SOURCE
-Source:   URL, file name or description · captured DATE
-Feels:    one line, in plain words (e.g. "quiet, editorial, nearly no colour, motion you barely notice")
-Rules:    3–6 rules that make it this and not something generic, one line each, with numbers:
-          - Display type: FAMILY 500 at 64/64, tracking -0.03em, sentence case
-          - Ink #111 on #fafaf9, one accent #ff4f00 used only for the primary action
-          - Text column ≈ 40% of the width, set left; sections 120 apart, 3× the gap inside them
-          - Motion: opacity + 8px rise, 600ms cubic-bezier(.2,.8,.2,1), 60ms stagger
-Swaps:    fonts or assets substituted, and why (e.g. "Söhne → Inter Tight: Söhne is licensed")
-Avoid:    what would break it (e.g. "gradients, bold weights, centred body text")
+TASTE · Linear
+Source:   https://linear.app/ · captured Dec 6 2026
+Feels:    Premium, polished, restrained; dark with subtle color; motion is fast and purposeful
+Rules:    - Ink #d0d6e0 / #8a8f98 / #62666d on #08090a; panels #0f1011; light text, never pure white
+          - Headings Inter 510 at 48px/1.00, tracking -0.022em; body Inter 15px/1.60 at 400, -0.011em
+          - Generous spacing (32px base); sections well separated; prose max-width 624px
+          - Hairlines 1px white@8%; radius 4-9px on small elements, 12px on panels, 9999px on pills
+          - Hover: color transitions 100ms ease-out-quad; subtle filter/transform 160ms
+Swaps:    Berkeley Mono → JetBrains Mono (open source, similar style)
+Avoid:    Bright saturated colors outside semantic states, heavy shadows, slow motion, weights above 590
+
+source.png is the reference: not committed, remove it before sharing
 -->
 
-<!-- PIECES: one element each, 200–720 wide. id is stable; data-name is what people copy.
-     The examples below show the format: replace every one. -->
-
-<!-- Palette: one strip, each band as wide as its share; below, a key per colour: hex, role, where. -->
-<template id="palette" data-name="Palette · ground, ink and one accent" data-w="640">
-  <!-- TEMPLATE EXAMPLE -->
+<template id="source" data-name="Source · linear.app first screen" data-w="720">
   <style>
-    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font: 13px/18px var(--taste-sans); }
+    :host { display: block; background: var(--taste-ground); padding: 20px; }
+    img { display: block; width: 100%; height: auto; border: 1px solid var(--taste-line); border-radius: var(--taste-radius-lg); }
+    .caption { margin-top: 12px; font: 400 13px/1.5 var(--taste-sans); color: var(--taste-ink-soft); text-align: center; }
+  </style>
+  <img src="source.png" alt="Linear.app homepage showing product development interface" width="1440" height="900">
+  <div class="caption">linear.app · 1440×9990px desktop page · dark theme</div>
+</template>
+
+<template id="palette" data-name="Palette · dark with semantic colors" data-w="640">
+  <style>
+    :host { display: block; background: var(--taste-surface); color: var(--taste-ink); font: 13px/18px var(--taste-sans); }
     .wrap { padding: 28px; }
-    .strip { display: flex; height: 120px; border-radius: 10px; overflow: hidden; outline: 1px solid var(--taste-line); }
-    .keys { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 14px 16px; margin-top: 20px; }
-    .keys i { display: block; width: 14px; height: 14px; border-radius: 4px; margin-bottom: 8px; outline: 1px solid var(--taste-line); }
-    .role { color: var(--taste-ink-soft); }
+    .strip { display: flex; height: 120px; border-radius: var(--taste-radius-lg); overflow: hidden; border: 1px solid var(--taste-line); }
+    .keys { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 14px 16px; margin-top: 20px; }
+    .keys i { display: block; width: 16px; height: 16px; border-radius: 3px; margin-bottom: 8px; border: 1px solid var(--taste-line); }
+    .role { color: var(--taste-ink-soft); font-size: 12px; margin-top: 2px; }
   </style>
   <div class="wrap">
     <div class="strip">
-      <div style="flex:70;background:#fafaf9"></div><div style="flex:18;background:#111"></div><div style="flex:8;background:#57534e"></div><div style="flex:4;background:#ff4f00"></div>
+      <div style="flex:55;background:#08090a"></div>
+      <div style="flex:30;background:#0f1011"></div>
+      <div style="flex:10;background:#d0d6e0"></div>
+      <div style="flex:5;background:#5e6ad2"></div>
     </div>
     <div class="keys">
-      <div><i style="background:#fafaf9"></i>#fafaf9<div class="role">ground · 70%</div></div>
-      <div><i style="background:#111"></i>#111111<div class="role">ink · headlines, 18%</div></div>
-      <div><i style="background:#57534e"></i>#57534e<div class="role">ink · body, 8%</div></div>
-      <div><i style="background:#ff4f00"></i>#ff4f00<div class="role">accent · primary only</div></div>
+      <div><i style="background:#08090a"></i>#08090a<div class="role">ground · page, 55%</div></div>
+      <div><i style="background:#0f1011"></i>#0f1011<div class="role">surface · panels, 30%</div></div>
+      <div><i style="background:#d0d6e0"></i>#d0d6e0<div class="role">ink · text, 10%</div></div>
+      <div><i style="background:#5e6ad2"></i>#5e6ad2<div class="role">accent · indigo, 5%</div></div>
+      <div><i style="background:#8a8f98"></i>#8a8f98<div class="role">ink soft · secondary text</div></div>
+      <div><i style="background:#27a644"></i>#27a644<div class="role">success · green for status</div></div>
+      <div><i style="background:rgba(255,255,255,0.08)"></i>rgba(255,255,255,0.08)<div class="role">line · borders</div></div>
     </div>
   </div>
 </template>
 
-<!-- Fonts: a specimen per family, set in the face, with each weight in use and what it is for. -->
-<template id="fonts" data-name="Fonts · one sans, two weights" data-w="560">
-  <!-- TEMPLATE EXAMPLE -->
+<template id="fonts" data-name="Fonts · Inter Variable, four weights" data-w="560">
   <style>
-    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); }
+    :host { display: block; background: var(--taste-surface); color: var(--taste-ink); font-family: var(--taste-sans); }
     .card { padding: 28px; display: grid; grid-template-columns: auto 1fr; gap: 6px 28px; align-items: end; }
-    .aa { font-size: 120px; line-height: .8; letter-spacing: -0.04em; font-weight: 500; }
+    .aa { font-size: 120px; line-height: .8; letter-spacing: -0.04em; font-weight: 510; }
     .set { font-size: 15px; line-height: 22px; letter-spacing: .01em; color: var(--taste-ink-soft); word-break: break-all; }
     .weights { grid-column: 1 / -1; margin-top: 22px; border-top: 1px solid var(--taste-line); }
     .weights div { display: flex; justify-content: space-between; align-items: baseline; padding: 10px 0; border-bottom: 1px solid var(--taste-line); font-size: 22px; }
@@ -79,95 +101,153 @@ Avoid:    what would break it (e.g. "gradients, bold weights, centred body text"
     <div class="aa">Aa</div>
     <div class="set">ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz 0123456789</div>
     <div class="weights">
-      <div style="font-weight:500">Plan the week <span>500 · headings, buttons</span></div>
-      <div style="font-weight:400">Plan the week <span>400 · body, captions</span></div>
+      <div style="font-weight:590">Purpose-built for teams <span>590 · bold headings</span></div>
+      <div style="font-weight:510">Purpose-built for teams <span>510 · medium headings</span></div>
+      <div style="font-weight:400">Purpose-built for teams <span>400 · body, UI</span></div>
+      <div style="font-weight:300">Purpose-built for teams <span>300 · light body</span></div>
     </div>
-    <div class="name">System sans → swap if the source's face is licensed</div>
+    <div class="name">Inter Variable (native, SIL OFL)</div>
   </div>
 </template>
 
-<!-- Type scale: every style in use, largest first, at real size, labelled. -->
-<template id="type-scale" data-name="Type scale · display to caption" data-w="720">
-  <!-- TEMPLATE EXAMPLE -->
+<template id="type-scale" data-name="Type scale · display to small" data-w="720">
   <style>
-    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); }
-    .row { display: grid; grid-template-columns: 1fr 220px; align-items: baseline; gap: 24px; padding: 14px 28px; border-top: 1px solid var(--taste-line); }
+    :host { display: block; background: var(--taste-surface); color: var(--taste-ink); font-family: var(--taste-sans); }
+    .row { display: grid; grid-template-columns: 1fr 240px; align-items: baseline; gap: 24px; padding: 14px 28px; border-top: 1px solid var(--taste-line); }
     .row:first-child { border-top: 0; padding-top: 28px; }
     .row:last-child { padding-bottom: 28px; }
-    .label { font-size: 12px; line-height: 16px; color: var(--taste-ink-soft); font-variant-numeric: tabular-nums; }
+    .label { font-size: 12px; line-height: 16px; color: var(--taste-ink-soft); font-variant-numeric: tabular-nums; white-space: nowrap; }
   </style>
-  <div class="row"><span style="font: 500 64px/64px var(--taste-sans); letter-spacing: -0.03em">Plan the week</span><span class="label">display · 500 · 64/64 · −0.03em</span></div>
-  <div class="row"><span style="font: 500 28px/34px var(--taste-sans); letter-spacing: -0.02em">Everything in one place</span><span class="label">heading · 500 · 28/34 · −0.02em</span></div>
-  <div class="row"><span style="font: 400 17px/26px var(--taste-sans); color: var(--taste-ink-soft)">Notes, owners and dates, kept beside the work.</span><span class="label">body · 400 · 17/26 · 0</span></div>
-  <div class="row"><span style="font: 400 13px/18px var(--taste-sans); color: var(--taste-ink-soft)">Updated 2 hours ago</span><span class="label">caption · 400 · 13/18 · 0</span></div>
+  <div class="row"><span style="font: 510 48px/1.00 var(--taste-sans); letter-spacing: -0.022em">Purpose-built for teams</span><span class="label">display · 510 · 48/1.00 · -0.022em</span></div>
+  <div class="row"><span style="font: 400 24px/1.33 var(--taste-sans); letter-spacing: -0.012em">Automatically turn conversations</span><span class="label">h2 · 400 · 24/1.33 · -0.012em</span></div>
+  <div class="row"><span style="font: 400 15px/1.60 var(--taste-sans); letter-spacing: -0.011em">Linear is shaped by the practices and principles of world-class product teams.</span><span class="label">body · 400 · 15/1.60 · -0.011em</span></div>
+  <div class="row"><span style="font: 510 13px/1.50 var(--taste-sans); letter-spacing: -0.010em">In Progress</span><span class="label">UI medium · 510 · 13/1.50 · -0.010em</span></div>
+  <div class="row"><span style="font: 400 12px/1.40 var(--taste-sans)">DRV-8852</span><span class="label">UI small · 400 · 12/1.40 · 0</span></div>
+  <div class="row"><span style="font: 400 14px/1.71 var(--taste-mono)">import React from 'react'</span><span class="label">code · 400 · 14/1.71 · 0</span></div>
 </template>
 
-<!-- Signature: the moment people remember, drawn at full fidelity in the source's light. Never a grey box. -->
-<template id="signature" data-name="Signature · the object under its headline" data-w="960">
-  <!-- TEMPLATE EXAMPLE -->
+<template id="signature" data-name="Signature · issue card interface" data-w="720">
   <style>
-    :host { display: block; background: #0b0b0c; color: #f5f5f7; font-family: var(--taste-sans); text-align: center; overflow: hidden; }
-    h2 { margin: 0; padding-top: 64px; font-size: 64px; line-height: 1; letter-spacing: -0.03em; font-weight: 600; }
-    .object { width: 280px; height: 280px; margin: 48px auto -60px; border-radius: 50%;
-              background: radial-gradient(60% 60% at 35% 30%, #fff 0%, #ffb08a 18%, #ff4f00 48%, #7a1d00 100%);
-              box-shadow: 0 40px 120px rgb(255 79 0 / .35), inset -20px -30px 60px rgb(0 0 0 / .35); }
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); padding: 24px; }
+    .card { background: var(--taste-surface); border: 1px solid var(--taste-line); border-radius: var(--taste-radius-lg); overflow: hidden; }
+    .header { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; border-bottom: 1px solid var(--taste-line); }
+    .issue { display: flex; align-items: center; gap: 10px; }
+    .id { font: 510 12px/1.17 var(--taste-sans); color: var(--taste-ink); }
+    .title { font: 510 15px/1.33 var(--taste-sans); color: var(--taste-ink); }
+    .badge { display: inline-flex; align-items: center; padding: 4px 10px; border-radius: var(--taste-radius-pill); font-size: 12px; font-weight: 510; background: rgba(39,166,68,0.12); color: #27a644; }
+    .body { padding: 20px; }
+    .desc { font-size: 15px; line-height: 1.6; color: var(--taste-ink-soft); }
+    .footer { display: flex; gap: 12px; padding: 16px 20px; border-top: 1px solid var(--taste-line); }
+    .label { display: inline-flex; align-items: center; padding: 4px 10px; border-radius: var(--taste-radius-sm); font-size: 12px; background: var(--taste-surface-alt); color: var(--taste-ink-soft); }
   </style>
-  <h2>Made to be held.</h2>
-  <div class="object" role="img" aria-label="A glossy orange sphere lit from the upper left"></div>
+  <div class="card">
+    <div class="header">
+      <div class="issue">
+        <span class="id">DRV-8852</span>
+        <span class="title">Faster app launch</span>
+      </div>
+      <span class="badge">In Progress</span>
+    </div>
+    <div class="body">
+      <div class="desc">Render UI before vehicle_state sync when minimum required state is present, instead of blocking on full refresh during iOS startup.</div>
+    </div>
+    <div class="footer">
+      <span class="label">Performance</span>
+      <span class="label">iOS</span>
+    </div>
+  </div>
 </template>
 
-<!-- An element with its states side by side. -->
-<template id="primary-button" data-name="Button · primary and secondary, every state" data-w="560">
-  <!-- TEMPLATE EXAMPLE -->
+<template id="button" data-name="Button · pill style, states" data-w="560">
   <style>
-    :host { display: block; background: var(--taste-ground); font-family: var(--taste-sans); }
+    :host { display: block; background: var(--taste-surface); font-family: var(--taste-sans); }
     .grid { display: grid; grid-template-columns: repeat(4, auto); justify-content: start; gap: 16px 20px; padding: 28px; align-items: center; }
     .label { font-size: 12px; color: var(--taste-ink-soft); }
-    button { font: 500 15px/1 var(--taste-sans); border: 0; border-radius: 6px; padding: 12px 18px; cursor: pointer;
-             transition: transform 160ms var(--taste-ease), background-color 160ms; }
-    .primary { color: #fff; background: #111; } .primary:hover, .primary.is-hover { background: #2a2a2a; }
+    button { font: 510 15px/1 var(--taste-sans); border: 0; border-radius: var(--taste-radius-pill); padding: 12px 24px; cursor: pointer; transition: background-color 100ms var(--taste-ease), color 100ms var(--taste-ease); }
+    .primary { color: var(--taste-ground); background: #f7f8f8; }
+    .primary:hover, .primary.is-hover { background: #fff; }
     .secondary { color: var(--taste-ink); background: transparent; box-shadow: inset 0 0 0 1px var(--taste-line); }
-    .secondary:hover, .secondary.is-hover { background: rgb(0 0 0 / .04); }
-    button:active, button.is-press { transform: scale(.97); }
-    button:focus-visible, button.is-focus { outline: 2px solid #111; outline-offset: 2px; }
+    .secondary:hover, .secondary.is-hover { background: rgba(255,255,255,0.05); }
+    button:focus-visible, button.is-focus { outline: 2px solid var(--taste-accent); outline-offset: 2px; }
     @media (prefers-reduced-motion: reduce) { button { transition: none; } }
   </style>
   <div class="grid">
     <span class="label">rest</span><span class="label">hover</span><span class="label">press</span><span class="label">focus</span>
-    <button class="primary" type="button">Continue</button><button class="primary is-hover" type="button">Continue</button><button class="primary is-press" type="button">Continue</button><button class="primary is-focus" type="button">Continue</button>
-    <button class="secondary" type="button">Cancel</button><button class="secondary is-hover" type="button">Cancel</button><button class="secondary is-press" type="button">Cancel</button><button class="secondary is-focus" type="button">Cancel</button>
+    <button class="primary" type="button">Get started</button><button class="primary is-hover" type="button">Get started</button><button class="primary" type="button">Get started</button><button class="primary is-focus" type="button">Get started</button>
+    <button class="secondary" type="button">Learn more</button><button class="secondary is-hover" type="button">Learn more</button><button class="secondary" type="button">Learn more</button><button class="secondary is-focus" type="button">Learn more</button>
   </div>
 </template>
 
-<!-- Motion loops on its own, calmly, with Pause; reduced motion shows the end state, still. -->
-<template id="reveal" data-name="Motion · rise on scroll-in" data-w="480" data-h="240">
-  <!-- TEMPLATE EXAMPLE -->
+<template id="badge" data-name="Badge · status pills" data-w="400">
   <style>
-    :host { display: block; position: relative; height: 100%; background: var(--taste-ground); font-family: var(--taste-sans); }
-    .row { display: grid; gap: 12px; padding: 40px; }
-    .line { height: 14px; border-radius: 3px; background: var(--taste-line); opacity: 0; transform: translateY(8px);
-            transition: opacity 600ms var(--taste-ease), transform 600ms var(--taste-ease); }
-    .on .line { opacity: 1; transform: none; }
-    .line:nth-child(2) { transition-delay: 60ms; width: 80%; }
-    .line:nth-child(3) { transition-delay: 120ms; width: 60%; }
-    @media (prefers-reduced-motion: reduce) { .line { transition: none; opacity: 1; transform: none; } }
-    .pause { position: absolute; right: 12px; bottom: 12px; font: 12px var(--taste-sans); background: none; border: 0; color: #78716c; cursor: pointer; }
-    .pause:focus-visible { outline: 2px solid #111; outline-offset: 2px; border-radius: 2px; }
+    :host { display: block; background: var(--taste-surface); padding: 28px; font-family: var(--taste-sans); }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .badge { display: inline-flex; align-items: center; padding: 5px 12px; border-radius: var(--taste-radius-pill); font-size: 12px; font-weight: 510; }
+    .success { background: rgba(39,166,68,0.12); color: #27a644; }
+    .progress { background: rgba(94,106,210,0.12); color: #5e6ad2; }
+    .error { background: rgba(243,78,82,0.12); color: #f34e52; }
   </style>
-  <div class="row"><div class="line"></div><div class="line"></div><div class="line"></div></div>
+  <div class="row">
+    <span class="badge success">Done</span>
+    <span class="badge progress">In Progress</span>
+    <span class="badge error">Blocked</span>
+  </div>
+</template>
+
+<template id="motion" data-name="Motion · scale-in entrance" data-w="480" data-h="240">
+  <style>
+    :host { display: block; position: relative; height: 100%; background: var(--taste-surface); font-family: var(--taste-sans); }
+    .items { display: flex; gap: 12px; padding: 40px; justify-content: center; }
+    .item { width: 80px; height: 80px; border-radius: var(--taste-radius-lg); background: var(--taste-line); opacity: 0; transform: scale(0.4); transition: opacity 420ms var(--taste-ease), transform 420ms var(--taste-ease); }
+    .on .item { opacity: 1; transform: scale(1); }
+    .item:nth-child(2) { transition-delay: 80ms; }
+    .item:nth-child(3) { transition-delay: 160ms; }
+    @media (prefers-reduced-motion: reduce) { .item { transition: none; opacity: 1; transform: none; } }
+    .pause { position: absolute; right: 12px; bottom: 12px; font: 12px var(--taste-sans); background: none; border: 0; color: var(--taste-ink-soft); cursor: pointer; }
+  </style>
+  <div class="items"><div class="item"></div><div class="item"></div><div class="item"></div></div>
   <button class="pause" type="button">Pause</button>
 </template>
 <script>
-  taste.setup('reveal', (root) => {
-    const row = root.querySelector('.row'), btn = root.querySelector('.pause')
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { row.classList.add('on'); btn.hidden = true; return }
+  taste.setup('motion', (root) => {
+    const items = root.querySelector('.items'), btn = root.querySelector('.pause')
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { items.classList.add('on'); btn.hidden = true; return }
     let on = false, paused = false
-    const tick = () => { if (paused) return; on = !on; row.classList.toggle('on', on) }
+    const tick = () => { if (paused) return; on = !on; items.classList.toggle('on', on) }
     tick()
-    const id = setInterval(tick, 1800) // in, hold, out, hold: a calm loop
+    const id = setInterval(tick, 1800)
     btn.addEventListener('click', () => { paused = !paused; btn.textContent = paused ? 'Play' : 'Pause' })
     return () => clearInterval(id)
   })
 </script>
+
+<template id="application" data-name="Application · notification card in Linear taste" data-w="480">
+  <style>
+    :host { display: block; background: var(--taste-ground); padding: 24px; font-family: var(--taste-sans); }
+    .card { background: var(--taste-surface); border: 1px solid var(--taste-line); border-radius: var(--taste-radius-lg); padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
+    .header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .title { font-size: 15px; font-weight: 510; color: var(--taste-ink); }
+    .time { font-size: 12px; color: var(--taste-ink-muted); }
+    .message { font-size: 14px; line-height: 1.6; color: var(--taste-ink-soft); margin-bottom: 16px; }
+    .actions { display: flex; gap: 8px; }
+    .btn { font: 510 13px/1 var(--taste-sans); padding: 8px 16px; border-radius: var(--taste-radius-pill); border: 0; cursor: pointer; transition: background-color 100ms var(--taste-ease); }
+    .primary { background: var(--taste-accent); color: #fff; }
+    .primary:hover { background: #4d5ac4; }
+    .secondary { background: transparent; color: var(--taste-ink-soft); border: 1px solid var(--taste-line); }
+    .secondary:hover { background: rgba(255,255,255,0.05); }
+  </style>
+  <div class="card">
+    <div class="header">
+      <div class="title">New message</div>
+      <div class="time">2m ago</div>
+    </div>
+    <div class="message">Jori commented on your issue: "Can you take a stab at this?"</div>
+    <div class="actions">
+      <button class="btn primary">Reply</button>
+      <button class="btn secondary">Dismiss</button>
+    </div>
+  </div>
+</template>
+
 </body>
 </html>
