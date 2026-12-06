@@ -6,105 +6,113 @@
 
 New positioning: Offline file encryption in Rust. Lock any file into a standalone .mlk file on your computer before uploading to cloud storage or USB drives.
 
-Key changes: (1) Removed playful tone (2) 40-50% shorter copy (3) Technical precision over marketing (4) Single mention of security features (5) 3 clear use case cards vs verbose scenarios
+Key changes: (1) Removed playful tone (2) 40-50% shorter copy (3) Technical precision over marketing (4) Single mention of security features (5) 3 clear use case cards (approved by Leonardo)
 
-Validate: Does positioning accurately represent Malaka? Are 3 use cases the right examples? Is technical language appropriate for audience? Does tone match product seriousness? Missing any critical information in condensed copy?
+Use cases approved: Identity documents, Work drafts, Private photos.
 
 Concerns: May be too technical for general audience. Removes friendly tone. Less explanation of why (more focus on what).
 
 ### Implementation Plan (Engineering)
 
-PR 1: Design System Foundation. Add CSS variables to global.css, update Tailwind config with new palette, remove Bricolage Grotesque font, add fluid typography utilities. Est: 2 files (global.css, tailwind.config.js).
+Deploy target: GitHub Pages (Astro static build, base path /malaka-web if repo path deploy).
 
-PR 2: Header & Footer. Simplify header to logo + single CTA, rewrite footer with minimal links, remove unnecessary navigation. Est: 2 files (Header.astro, Footer.astro).
+PR 1: Design System Foundation. Install Geist Mono (npm install @fontsource/geist-mono), add CSS variables to global.css, update Tailwind config with Zeron purple #9277b0 accent, remove Bricolage Grotesque and JetBrains Mono fonts, add fluid typography utilities, update license to AGPL-3.0 everywhere. Est: 3 files (package.json, global.css, tailwind.config.js).
 
-PR 3: Hero Section. Rewrite copy, simplify layout and styling, update CTA buttons with new styles, remove decorative elements. Est: 1 file (index.astro or Hero.astro).
+PR 2: Header & Footer. Keep header Download button exactly as is (no changes). Update footer links, change license to AGPL-3.0. Est: 1 file (Footer.astro).
 
-PR 4: Use Cases. Replace verbose scenarios with 3 concise cards, update layout to 3-column grid, rewrite copy, remove contrast points. Est: 1 file (index.astro or UseCases.astro).
+PR 3: Hero Section. Rewrite copy, simplify layout, replace GuiSimulator with new product mockup (see Design Tasks). Update CTA button styles if needed (but use same Download implementation). Est: 2 files (index.astro, new mockup asset).
 
-PR 5: Security Section. Consolidate security from multiple sections, remove bento grid decorative layout, create clean spec list, add honest boundaries callout, remove repeated info. Est: 2 files (index.astro, SecurityBento.astro delete or refactor).
+PR 4: Use Cases. Replace verbose scenarios with 3 approved concise cards (identity documents, work drafts, private photos). Update layout to 3-column grid. Est: 1 file (index.astro or UseCases.astro).
+
+PR 5: Security Section. Consolidate security from multiple sections, remove bento grid decorative layout, create clean spec list, add honest boundaries callout, link to SPEC.md/SECURITY.md on GitHub. Est: 2 files (index.astro, SecurityBento.astro delete or refactor).
 
 PR 6: CLI & Installation. Simplify CLI copy, update installation commands table, remove verbose explanations. Est: 1 file (index.astro).
 
 PR 7: Roadmap. Consolidate Release 2 information, shorten feature descriptions, update section styling. Est: 1 file (index.astro).
 
-PR 8: Final CTA & Cleanup. Simplify final CTA, remove duplicate CTAs, clean up unused components. Est: 2-3 files.
+PR 8: Final CTA & Cleanup. Simplify final CTA, update license to AGPL-3.0, use same Download button implementation, remove duplicate CTAs, clean up unused components. Est: 2-3 files.
 
-PR 9: Polish & Accessibility. Add ARIA labels, test keyboard navigation, verify color contrast, add focus indicators, test with screen reader. Est: Multiple files, minor updates.
+PR 9: Polish & Accessibility. Add ARIA labels, test keyboard navigation, verify color contrast (Zeron purple passes AA), add focus indicators, test with screen reader. Est: Multiple files, minor updates.
 
-Total PRs: 9. Total files: 10-15. Risk: Low (documentation and styling only, no functionality changes).
+Total PRs: 9. Total files: 12-15. Risk: Low (documentation and styling only, no functionality changes).
+
+### Design Tasks
+
+**Hero Product Mockup** (new asset needed before PR 3):
+
+Create Zeron-style product mockup for hero section.
+
+Frame: Native macOS-style app window, dark theme (#08080a background), hairline borders (1px white @ 8%), 8-12px border radius, no decorative effects.
+
+Composition: Show malaka-desktop Encrypt panel (from GuiSimulator.astro), filled state (file loaded, passphrase entered, ready to lock), visible filename before/after (.pdf → .mlk), passphrase input with strength indicator visible.
+
+Light & Shadow: Subtle shadow for depth (0 4px 16px rgba(0, 0, 0, 0.3)), no dramatic lighting, flat professional rendering like Zeron, background #08080a.
+
+Sizes: Desktop 1600px @ 2x (800px displayed), Mobile 800px @ 2x (400px displayed).
+
+Export: WebP with PNG fallback, optimized <200KB.
+
+Screens to use: Encrypt panel from GuiSimulator.astro showing filled state.
+
+This mockup replaces current GuiSimulator component in hero.
 
 ### Code Quality and Cleanup Notes
 
 Current codebase audit:
 
-Positives: Good use of Astro components, variable fonts already implemented, semantic HTML structure, TypeScript for config, reasonable component organization.
+Positives: Good use of Astro components, variable fonts already implemented, semantic HTML structure, TypeScript for config, reasonable component organization, Download button implementation is correct (keep unchanged).
 
-Issues: (1) Naming conventions: monolith-*, band-* class names too playful (2) Repeated content: Security info appears 3+ places (3) Unused fonts: Bricolage Grotesque should be removed (4) Color complexity: Too many color variables (5) Overly decorative: Beam effects, gradients, complex hover states (6) CSS organization: Inline styles mixed with Tailwind (7) Large single file: index.astro is 800+ lines, should be split.
+Issues: (1) Naming conventions: monolith-*, band-* class names too playful (2) Repeated content: Security info appears 3+ places (3) Unused fonts: Bricolage Grotesque and JetBrains Mono should be removed (4) Color complexity: Too many color variables (5) Overly decorative: Beam effects, gradients, complex hover states (6) CSS organization: Inline styles mixed with Tailwind (7) Large single file: index.astro is 800+ lines, should be split (8) License references: Change all MIT-0 to AGPL-3.0.
 
-Recommended refactoring: Split index.astro into smaller components (Hero, UseCases, Security, CLI, Roadmap, CTA), create consistent naming convention (remove playful names), consolidate color variables, remove unused CSS, extract inline styles to utilities, remove decorative effects (beams, gradients), simplify hover and transition effects.
+Recommended refactoring: Split index.astro into smaller components (Hero, UseCases, Security, CLI, Roadmap, CTA), create consistent naming convention (remove playful names), consolidate color variables to Zeron purple accent, remove unused CSS, extract inline styles to utilities, remove decorative effects (beams, gradients), simplify hover and transition effects, update all license references.
 
-Technical debt: Component extraction, CSS variable consolidation, removal of unused styles, performance optimization (font loading, image optimization), accessibility improvements (ARIA labels, focus management).
+Technical debt: Component extraction, CSS variable consolidation, removal of unused styles, font cleanup (remove Bricolage/JetBrains, add Geist Mono), performance optimization (new mockup asset, font loading), accessibility improvements (ARIA labels, focus management).
 
-Testing needed: Cross-browser (Chrome, Firefox, Safari, Edge), mobile device (iOS, Android), screen reader (VoiceOver, NVDA), keyboard navigation, performance (Lighthouse), visual regression (optional).
+Testing needed: Cross-browser (Chrome, Firefox, Safari, Edge), mobile device (iOS, Android), screen reader (VoiceOver, NVDA), keyboard navigation, performance (Lighthouse), GitHub Pages deployment test.
 
-## Open Questions for Leonardo
-
-Content & Messaging:
-1. Target audience specificity: Should we be more explicit about who Malaka is for? (developers, privacy-conscious users, general public?)
-2. Use case examples: Are identity documents, work drafts, and private photos the right three? Should we add or change any?
-3. Technical depth: Is the level of technical detail appropriate, or should we explain terms like Argon2id and XChaCha20-Poly1305 in simpler language?
-4. Threat model visibility: Should we keep the honest boundaries callout, or is it too prominent? Does it hurt conversion?
-
-Visual Design:
-5. Accent color: We've proposed muted blue (#6b7bd2) to replace bright orange (#FF4D00). Approve this change, or choose a different color?
-6. Font choice: We're keeping Inter Variable for everything (removing Bricolage Grotesque). Is this acceptable, or would you prefer a different display font?
-7. Product screenshots: Which Malaka interfaces should we show? Do you have design mockups or screenshots we should use?
-8. Demo video: Should we keep the CLI demo video, or create new demo content?
-
-Features & Roadmap:
-9. Desktop app downloads: What are the actual download links for macOS (arm64 and x64), Linux (AppImage), and Windows? Are they GitHub releases?
-10. Install commands: Are the shell script, Homebrew, and source install commands correct? Do they exist yet?
-11. GitHub repository: Is the main repo at github.com/leonardobetti/malaka? Should the site link to it prominently?
-12. Version number: What version should we display? Beta v0.1.0, or something else?
-13. Pricing & licensing: Confirm MIT-0 license. Is Malaka completely free, or are there future paid plans?
-14. Release 2 timeline: Should we mention any timeline for iOS/Android apps and FIDO2 support, or keep it vague?
+## Remaining Open Questions for Leonardo
 
 Technical & Infrastructure:
-15. Domain: Will the site live at malaka.dev, github.io, or another domain?
-16. Analytics: Should we add privacy-respecting analytics (Plausible, Fathom)?
-17. Email capture: Do you want an email signup for release announcements, or keep it purely informational?
-18. Social links: Should we add links to Twitter, Discord, or other community channels?
+1. Custom domain: Deploy to leonardobetti.github.io/malaka-web (repo path) or use custom domain like malaka.dev?
+2. Analytics: Add privacy-respecting analytics (Plausible, Fathom) or keep pure static?
+3. Social sharing meta tags: Which product screenshot to use for og:image?
 
-Deployment:
-19. Staging environment: Is there a staging URL where we can preview changes before production?
-20. Deployment process: How is the site currently deployed? (GitHub Pages, Netlify, Vercel?) Who has access?
+Content:
+4. Version number: Display "Beta v0.1.0" or different version?
+5. GitHub links: Confirm main repo is github.com/leonardobetti/malaka and all download links point there?
+
+## Answered Questions
+
+Deployment: GitHub Pages ✓  
+Mono font: Geist Mono ✓  
+Accent color: Zeron purple #9277b0 (passes WCAG 2.2 AA: 5.23:1 on bg, 5.04:1 on surface) ✓  
+Use cases: Approved (identity documents, work drafts, private photos) ✓  
+Download button: Keep exactly as is ✓  
+License: AGPL-3.0 ✓
 
 ## Next Steps
 
-1. Review this documentation with Leonardo
-2. Get answers to open questions
-3. Approve design direction (colors, fonts, tone)
-4. Gather assets (screenshots, demo videos, download links)
-5. Create implementation PRs in order listed above
-6. Review and merge each PR individually
-7. Deploy to staging for final review
-8. Deploy to production after approval
+1. Leonardo reviews documentation and hero mockup spec
+2. Create hero product mockup asset (see Design Tasks above)
+3. Answer remaining 5 open questions
+4. Implement in 9 small PRs per plan above
+5. Deploy to GitHub Pages for staging review
+6. Final approval and production deploy
 
 ## Timeline Estimate
 
-Documentation review: 1-2 days (waiting for Leonardo's feedback)
-Asset gathering: 1-2 days (screenshots, links, final copy)
-Implementation: 5-8 hours of dev work (spread across 9 PRs)
-Review & QA: 2-3 hours
-Total: Approximately 1-2 weeks from approval to production
-
-Assumes: Quick feedback on open questions, assets ready or easy to create, no major design changes during implementation, standard review process.
+Documentation review: Complete  
+Hero mockup creation: 2-4 hours (design task)  
+Answer remaining questions: <1 hour  
+Implementation: 5-8 hours dev work (9 PRs)  
+GitHub Pages deployment: <1 hour  
+Review & QA: 2-3 hours  
+Total: Approximately 2-3 days from mockup creation to production
 
 ## Notes
 
-NOT changing: Astro framework, Tailwind CSS (just configuration), file structure (mostly), component architecture (refinement not rebuild), download dialog functionality, GUI simulator functionality.
+NOT changing: Astro framework, Tailwind CSS (just configuration), file structure (mostly), component architecture (refinement not rebuild), Download dialog functionality (keep exactly as is), GUI simulator functionality (moves or repurposed).
 
-IS changing: Visual design (colors, typography, spacing), copy and content (40-50% reduction), section structure (consolidation), naming conventions, design system (more restrained).
+IS changing: Visual design (Zeron purple accent, Geist Mono, Inter Variable only), copy (40-50% reduction), section structure (6 sections), naming conventions, design system (more restrained), license (AGPL-3.0), fonts (remove Bricolage/JetBrains, add Geist Mono), hero (new product mockup).
 
-Risk assessment: Low. These are styling and content changes, not functionality changes. The site will work the same, just look and read differently.
+Risk assessment: Low. These are styling and content changes, not functionality changes. Download button stays unchanged. GitHub Pages deployment is straightforward static hosting.

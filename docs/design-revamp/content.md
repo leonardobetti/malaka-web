@@ -5,10 +5,10 @@ Rewritten for Zeron tone: sober, technical, direct. 40-50% shorter.
 ## Hero
 Heading: Offline file encryption in Rust
 Lead: Lock any file into a standalone .mlk file on your computer before uploading to cloud storage or USB drives. Malaka runs offline on desktop and in the terminal.
-Buttons: Download Malaka (primary) | View on GitHub (ghost)
+Buttons: Download Malaka (primary, use current implementation) | View on GitHub (ghost)
 Cut: "Protect your data", "simple tool for digital self-defense", multiple CTAs
 
-## Use Cases
+## Use Cases (Approved)
 Heading: When you need offline encryption
 
 Card 1: Identity documents. Keep passport scans and tax returns in your existing cloud backup. The .mlk file stays unreadable until you unlock it on your computer. Example: 2026-passport.mlk
@@ -57,14 +57,14 @@ Cut: "What comes next" verbosity, technical UniFFI details, repeated byte 5 head
 
 ## Final CTA
 Heading: Download Malaka
-Body: Free and open source under MIT-0. Ships with SHA-256 checksums.
-Button: Download v0.1.0
+Body: Free and open source under AGPL-3.0. Ships with SHA-256 checksums.
+Button: Download v0.1.0 (use current Download button implementation)
 
 Cut: "Ready when you are", long open source paragraph, multiple CTAs, repeated license info
 
 ## Footer
 Brand: Malaka
-Links: GitHub | Releases | SHA256SUMS.txt | MIT-0
+Links: GitHub | Releases | SHA256SUMS.txt | AGPL-3.0
 
 Cut: Repeated branding, unnecessary sections, social links, copyright notice
 

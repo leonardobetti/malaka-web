@@ -1,8 +1,49 @@
 # Implementation Guidance
 
+## Deployment: GitHub Pages
+
+Target: GitHub Pages static hosting via Astro static build.
+
+Astro config for GitHub Pages:
+```js
+// astro.config.mjs
+export default {
+  site: 'https://leonardobetti.github.io',
+  base: '/malaka-web',  // If deployed to repo path, omit if custom domain
+  output: 'static',
+  build: {
+    assets: '_assets',
+  },
+}
+```
+
+Build command: npm run build (outputs to dist/)  
+Deploy: Push dist/ to gh-pages branch or use GitHub Actions  
+Base path: Include in all asset references if deployed to repo path
+
+GitHub Actions workflow example:
+```yaml
+name: Deploy to GitHub Pages
+on:
+  push:
+    branches: [main]
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - uses: actions/setup-node@v3
+      - run: npm ci
+      - run: npm run build
+      - uses: peaceiris/actions-gh-pages@v3
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./dist
+```
+
 ## UI Principles
 
-Do: Restrained professional design, 1px borders max, 4-8px radii, generous white space, semantic HTML, 8px spacing base, minimal color (gray + one accent), fluid typography, mobile-first, test with real content.
+Do: Restrained professional design, 1px borders max, 4-8px radii, generous white space, semantic HTML, 8px spacing base, minimal color (gray + Zeron purple accent), fluid typography, mobile-first, test with real content.
 
 Don't: Decorative elements, bright colors, complex shadows/gradients, unnecessary animations, radii >8px (except pills), distracting hovers, emoji/playful icons, decorative class names, deep nesting, visual effects for effect's sake.
 
@@ -16,6 +57,8 @@ Don't: Marketing fluff, exclamation marks, repetition, long paragraphs, vague te
 
 File organization: components/, layouts/, pages/, styles/. Component structure: props/logic at top, markup, scoped styles. Best practices: focused single-purpose components, TypeScript props, semantic HTML, minimize client JS, lazy load media, use native HTML, avoid unnecessary client directives.
 
+Build: Astro builds static HTML by default. For GitHub Pages, ensure base path is set if deploying to repo path. Use import.meta.env.BASE_URL for asset paths.
+
 ## Tailwind CSS Guidelines
 
 Class ordering: Layout, Box model, Typography, Visual, Misc. Example: flex items-center gap-2 px-4 py-2 font-medium text-white bg-accent rounded-md hover:bg-accent-hover transition-colors
@@ -28,7 +71,7 @@ Custom utilities in global.css: text-fluid-display (clamp 2.5-4.5rem, 1.0 lh, -0
 
 ## Accessibility (WCAG 2.2 AA)
 
-Color Contrast: Normal text 4.5:1 min, large text 3:1, UI 3:1. Test with contrast checker.
+Color Contrast: Normal text 4.5:1 min (Zeron purple #9277b0 passes: 5.23:1 on #08080a, 5.04:1 on #0e0e10), large text 3:1, UI 3:1. Test with contrast checker.
 
 Keyboard Nav: All interactive tabbable, visible focus (2px outline accent), logical tab order, no traps, skip links where helpful.
 
@@ -46,6 +89,8 @@ Core Web Vitals targets: LCP <2.5s, FID <100ms, CLS <0.1.
 
 Optimization: Images (WebP with fallbacks, width/height set, lazy load below fold, responsive srcset, compress), Fonts (preload critical, font-display swap, subset to used characters, use variable fonts), CSS (inline critical, defer non-critical, remove unused, minimize Tailwind, PurgeCSS in prod), JS (minimize client-side, defer non-critical, use native HTML/CSS, lazy load interactive, code split), HTML (minimize DOM depth, semantic elements, reduce wrappers, keep lean).
 
+GitHub Pages: Static files only, no server-side rendering. Optimize assets before deploy. Use CDN for fonts if needed.
+
 ## Browser Support
 
 Target: Chrome/Edge last 2, Firefox last 2, Safari last 2, iOS Safari last 2, Samsung Internet last 2. Progressive enhancement: core functionality works without JS, graceful degradation, feature detection not browser detection, polyfill only when necessary.
@@ -58,9 +103,11 @@ Testing: Manual (Chrome DevTools Lighthouse, mobile device testing, multiple scr
 
 ## Deployment
 
-Pre-deployment: Run production build, test locally, check all links, verify meta tags, test social sharing, check favicon, verify analytics, run Lighthouse, test on staging.
+Pre-deployment: Run production build (npm run build), test locally (npm run preview), check all links, verify meta tags, test social sharing, check favicon, verify analytics if added, run Lighthouse, test base path if using repo path.
 
-Post-deployment: Verify site loads, check all pages, test CTAs, monitor Core Web Vitals, check error logs, verify CDN caching.
+Post-deployment: Verify site loads at GitHub Pages URL, check all pages, test CTAs, monitor Core Web Vitals, check error logs, verify asset loading.
+
+GitHub Pages specific: May take a few minutes to deploy. Check GitHub Actions tab for build status. Custom domain requires CNAME file in dist/. HTTPS is automatic.
 
 ## Maintenance
 
