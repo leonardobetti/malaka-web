@@ -1,0 +1,55 @@
+---
+import { RELEASE } from '../../config/release';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+
+<section id="cli" class="cv-auto border-t border-white/[0.08] py-20 sm:py-24">
+  <div class="mx-auto max-w-[1280px] px-5 sm:px-8">
+    <div class="grid items-start gap-12 lg:grid-cols-12 lg:gap-14">
+      <div class="lg:col-span-5">
+        <h2 class="v2-h2">Fast in the terminal</h2>
+        <p class="v2-lead mt-4 max-w-[44ch]">
+          <span class="v2-mono text-[#ededef]">malaka-cli</span> runs in your shell with no desktop
+          window. Built in Rust with <span class="v2-mono text-[#ededef]">Ratatui</span>, it
+          enables full keyboard navigation and uses the same{' '}
+          <span class="v2-mono text-[#ededef]">malaka-core</span> library as the desktop app.
+        </p>
+        <p class="v2-lead mt-4 max-w-[44ch]">
+          Install <span class="v2-mono text-[#ededef]">malaka-cli</span> with{' '}
+          <span class="v2-mono text-[#ededef]">brew</span>, the shell script, or Cargo via the
+          Download menu. Run it with no arguments to open the terminal interface, or use{' '}
+          <span class="v2-mono text-[#ededef]">lock</span>,{' '}
+          <span class="v2-mono text-[#ededef]">inspect</span>, and{' '}
+          <span class="v2-mono text-[#ededef]">unlock</span> in scripts.
+        </p>
+      </div>
+
+      <div class="lg:col-span-7">
+        <div class="overflow-hidden rounded-[6px] border border-white/[0.08] bg-[#0e0e10]">
+          <div class="flex items-center justify-between border-b border-white/[0.08] bg-[#0b0b0d] px-4 py-2.5">
+            <span class="v2-mono text-[0.75rem] text-[#82828e]">malaka-cli</span>
+            <span class="v2-mono text-[0.75rem] text-[#82828e]">{RELEASE.version}</span>
+          </div>
+          <div class="bg-[#08080a] p-2">
+            <video
+              id="cli-demo-video"
+              width="1100"
+              height="680"
+              loop
+              muted
+              playsinline
+              preload="none"
+              poster={`${base}/demo-poster.webp`}
+              aria-label="Malaka CLI and interactive Ratatui terminal interface"
+              class="block aspect-[1100/680] w-full rounded-[4px]"
+            >
+              <source src={`${base}/demo.mp4`} type="video/mp4" />
+              <source src={`${base}/demo.webm`} type="video/webm" />
+            </video>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

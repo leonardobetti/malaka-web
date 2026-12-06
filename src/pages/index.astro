@@ -1,24 +1,28 @@
 ---
-import bricolageLatinWoff2 from '@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2?url';
 import interLatinWoff2 from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
-import jetbrainsLatinWoff2 from '@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2?url';
+import geistMonoLatinWoff2 from '@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2?url';
 import '../styles/global.css';
+import '../styles/v2.css';
+
 import { RELEASE } from '../config/release';
-import GuiSimulator from '../components/GuiSimulator.astro';
-import SecurityBento from '../components/SecurityBento.astro';
+import Header from '../components/v2/Header.astro';
+import Hero from '../components/v2/Hero.astro';
+import UseCases from '../components/v2/UseCases.astro';
+import Security from '../components/v2/Security.astro';
+import Boundaries from '../components/v2/Boundaries.astro';
+import CliSection from '../components/v2/CliSection.astro';
+import Roadmap from '../components/v2/Roadmap.astro';
+import FinalCta from '../components/v2/FinalCta.astro';
 import DownloadDialog from '../components/DownloadDialog.astro';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const canonicalUrl = 'https://leonardobetti.github.io/malaka/';
+const ogImageUrl = 'https://leonardobetti.github.io/malaka/og-image.png';
+const title = 'Malaka: Offline file encryption in Rust';
+const description =
+  'Malaka is a simple tool for digital self-defense. Lock any file into a standalone .mlk file on your computer with XChaCha20-Poly1305 and Argon2id before uploading to cloud storage or USB drives.';
 
 const latinFontFaces = `
-@font-face {
-  font-family: 'Bricolage Grotesque Variable';
-  font-style: normal;
-  font-display: swap;
-  font-weight: 200 800;
-  src: url('${bricolageLatinWoff2}') format('woff2-variations');
-  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
-}
 @font-face {
   font-family: 'Inter Variable';
   font-style: normal;
@@ -28,771 +32,131 @@ const latinFontFaces = `
   unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
 }
 @font-face {
-  font-family: 'JetBrains Mono Variable';
+  font-family: 'Geist Mono Variable';
   font-style: normal;
   font-display: swap;
-  font-weight: 100 800;
-  src: url('${jetbrainsLatinWoff2}') format('woff2-variations');
+  font-weight: 100 900;
+  src: url('${geistMonoLatinWoff2}') format('woff2-variations');
   unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
 }
 `;
 
-const scenarios = [
-  {
-    title: 'Passports and tax records',
-    contrast: 'No separate cloud vault.',
-    body: 'Keep identity scans and tax returns inside the cloud folder you already back up. Malaka locks each file into one .mlk file that stays unreadable on Google Drive or iCloud until you unlock it on your computer.',
-    before: '2026-tax-return.pdf',
-    after: '2026-tax-return.mlk',
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: 'Malaka',
+  alternateName: ['malaka-desktop', 'malaka-cli'],
+  url: canonicalUrl,
+  description,
+  applicationCategory: 'SecurityApplication',
+  operatingSystem: 'macOS, Linux, Windows',
+  softwareVersion: RELEASE.version,
+  license: `${RELEASE.repoUrl}/blob/main/LICENSE`,
+  downloadUrl: RELEASE.releasesUrl,
+  codeRepository: RELEASE.repoUrl,
+  programmingLanguage: 'Rust',
+  isAccessibleForFree: true,
+  offers: {
+    '@type': 'Offer',
+    price: '0',
+    priceCurrency: 'USD',
   },
-  {
-    title: 'Family photos on shared clouds',
-    contrast: 'No virtual drives or FUSE drivers.',
-    body: 'Use a shared family storage plan or hand someone a hard drive without exposing private photos. Malaka does not mount a kernel volume or run a background daemon.',
-    before: 'family-photos.zip',
-    after: 'family-photos.mlk',
-  },
-  {
-    title: 'Sensitive work drafts',
-    contrast: 'No accounts to create.',
-    body: 'Copy a contract or draft onto a USB stick or shared folder with no sign-up. One .mlk file moves like any regular file, and anyone with the passphrase can unlock it with Malaka.',
-    before: 'board-compensation.docx',
-    after: 'board-compensation.mlk',
-  },
-] as const;
-
-const securitySpecs = [
-  {
-    term: 'Authenticated cipher',
-    spec: 'XChaCha20-Poly1305',
-    detail: "Malaka encrypts files in 64 KiB chunks using a 256-bit key and a 192-bit random nonce. A 256-bit symmetric key keeps a 128-bit security margin against Grover's search bound.",
-  },
-  {
-    term: 'Memory-hard key derivation',
-    spec: 'Argon2id, 64 MiB',
-    detail: 'Argon2id derives a separate key for each file from a 16-byte random salt and 64 MiB of RAM. That memory cost slows offline GPU and ASIC guessing.',
-  },
-  {
-    term: 'Compile-time offline proof',
-    spec: 'deny.toml network ban',
-    detail: 'deny.toml blocks reqwest, hyper, ureq, rustls, and native-tls in CI. The binary ships with no HTTP or TLS client code.',
-  },
-  {
-    term: 'Memory safety and wiping',
-    spec: '#![forbid(unsafe_code)]',
-    detail: 'Core and CLI crates forbid unsafe Rust. Passphrases and derived keys live inside zeroize::Zeroizing buffers that zero RAM when dropped.',
-  },
-] as const;
-
-const release2Items = [
-  {
-    title: 'iOS and Android apps',
-    body: 'iOS and Android apps will run the same malaka-core Rust crate through UniFFI. A file locked on your computer will unlock on your phone.',
-  },
-  {
-    title: 'FIDO2 hardware keys',
-    body: 'Byte 5 of the .mlk v1 header reserves auth_mode 0x02 for USB FIDO2 keys using hmac-secret, so you can unlock files without typing a passphrase.',
-  },
-  {
-    title: 'Local device PIN',
-    body: 'Byte 5 of the .mlk v1 header reserves auth_mode 0x03 for local PIN unlock backed by device secure storage.',
-  },
-] as const;
-
-const installRows = [
-  {
-    label: 'Shell script for Linux and macOS, SHA-256 verified',
-    command: RELEASE.commands.installCli,
-  },
-  {
-    label: 'Homebrew formula for malaka-cli',
-    command: RELEASE.commands.homebrew,
-  },
-  {
-    label: 'Build from source with mise and Cargo',
-    command: RELEASE.commands.source,
-  },
-] as const;
+  featureList: [
+    'Offline single-file encryption into standalone .mlk containers',
+    'Authenticated encryption with XChaCha20-Poly1305 (256-bit key, 192-bit nonce, 64 KiB chunks)',
+    'Memory-hard key derivation with Argon2id (64 MiB)',
+    'Original filename and extension encrypted inside Chunk 0',
+    'Native desktop GUI built in Rust with GPUI and terminal TUI/CLI built with Ratatui',
+    'Compile-time offline enforcement via deny.toml and #![forbid(unsafe_code)]',
+  ],
+};
 ---
 
 <!doctype html>
-<html lang="en" class="monolith-root">
+<html lang="en" class="v2-root">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Malaka: Offline file encryption in Rust</title>
-    <meta
-      name="description"
-      content="Malaka: Offline single-file encryption in Rust for desktop and terminal. Lock any file into a standalone .mlk file before uploading to cloud storage."
-    />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="robots" content="index, follow" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="theme-color" content="#08080a" />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="alternate" type="text/plain" href={`${base}/llms.txt`} title="Malaka LLM summary" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Malaka" />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Malaka desktop offline file encryption interface" />
+
+    <!-- Twitter / X -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+
+    <!-- Icons & Preloaded Latin Variable Fonts -->
     <link rel="icon" href={`${base}/malaka.svg`} type="image/svg+xml" />
     <link rel="icon" href={`${base}/malaka.ico`} sizes="32x32" />
-    <link rel="preload" href={bricolageLatinWoff2} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={interLatinWoff2} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={geistMonoLatinWoff2} as="font" type="font/woff2" crossorigin />
     <style set:html={latinFontFaces} />
+
+    <!-- Structured Data for Search Engines & LLMs -->
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
   </head>
 
-  <body class="monolith-body">
-    <!-- Minimal Header -->
-    <header id="monolith-header" class="monolith-header sticky top-0 z-40 border-b border-transparent">
-      <div class="mx-auto flex h-16 max-w-[1320px] items-center justify-between gap-6 px-5 sm:px-8">
-        <a
-          href="#top"
-          class="text-[#F4F3EF] no-underline transition-opacity duration-150 hover:opacity-85"
-        >
-          <span class="font-display text-[1.125rem] font-semibold tracking-[-0.025em]">
-            Malaka
-          </span>
-        </a>
-
-        <div class="flex items-center gap-3">
-          <button
-            type="button"
-            data-open-download
-            class="monolith-btn-primary inline-flex cursor-pointer items-center gap-2 rounded-[4px] px-4 py-2 text-[0.875rem] font-medium"
-          >
-            <span>Download</span>
-          </button>
-        </div>
-      </div>
-    </header>
-
-    <main id="top">
-      <!-- BAND 1: GALLERY OBSIDIAN HERO + NATIVE MALAKA-DESKTOP SIMULATOR -->
-      <section class="band-obsidian relative pt-14 pb-20 sm:pt-20 sm:pb-28 lg:pt-24 lg:pb-32">
-        <div class="mx-auto max-w-[1320px] px-5 sm:px-8">
-          <div class="mx-auto max-w-[960px] text-center">
-            <h1 class="monolith-display text-[#F4F3EF]">
-              Protect your data
-            </h1>
-            <p class="monolith-subtitle mx-auto mt-5 max-w-[44ch] text-[#F4F3EF]/90">
-              Malaka is a simple tool for digital self-defense
-            </p>
-            <p class="monolith-lead mx-auto mt-3 max-w-[58ch] text-[#A3A19B]">
-              Lock any file into one{' '}
-              <span class="font-mono text-[#F4F3EF]">.mlk</span> file on your computer before you
-              upload it to cloud storage or a USB drive. Malaka runs offline in Rust on desktop and
-              in the terminal.
-            </p>
-
-            <div class="mt-8 flex flex-wrap items-center justify-center gap-4">
-              <button
-                type="button"
-                data-open-download
-                class="monolith-btn-primary hero-download-btn inline-flex cursor-pointer items-center gap-2.5 rounded-[4px] px-6 py-3.5 text-[0.95rem] font-medium"
-              >
-                <svg width="17" height="17" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-                  <path d="M10 3.5V13M10 13L6.25 9.25M10 13L13.75 9.25M4 16.5H16" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
-                </svg>
-                <span id="hero-download-label">Download Malaka</span>
-              </button>
-
-              <a
-                href="#everyday-use"
-                class="monolith-btn-ghost inline-flex items-center rounded-[4px] px-5 py-3.5 text-[0.95rem] font-medium no-underline"
-              >
-                How it works
-              </a>
-            </div>
-          </div>
-
-          <!-- Interactive malaka-desktop Window Simulator -->
-          <div class="mt-14 sm:mt-16">
-            <GuiSimulator />
-          </div>
-        </div>
-      </section>
-
-      <!-- BAND 2: FULL-BLEED WARM CHALK — BUILT FOR ORDINARY FOLDERS (FROM SANCTUARY) -->
-      <section id="everyday-use" class="band-chalk cv-auto py-20 sm:py-28 lg:py-32">
-        <div class="mx-auto max-w-[1320px] px-5 sm:px-8">
-          <div class="max-w-[760px]">
-            <h2 class="monolith-h2 text-[#111111]">
-              Built for ordinary folders, not vault software.
-            </h2>
-            <p class="monolith-lead mt-5 max-w-[62ch] text-[#52504A]">
-              Most encryption tools ask you to maintain a separate cloud account, mount a virtual
-              drive, or install kernel extensions. Malaka locks one file at a time so your folders
-              stay simple.
-            </p>
-          </div>
-
-          <div class="mt-14 border-t border-[#DCD9D0] sm:mt-16">
-            {
-              scenarios.map((story) => (
-                <article class="grid gap-6 border-b border-[#DCD9D0] py-9 sm:py-11 lg:grid-cols-12 lg:gap-12">
-                  <div class="lg:col-span-5">
-                    <h3 class="monolith-h3 text-[#111111]">
-                      {story.title}
-                    </h3>
-                    <p class="mt-2 text-[0.925rem] font-medium text-[#FF4D00]">
-                      {story.contrast}
-                    </p>
-                  </div>
-
-                  <div class="lg:col-span-7">
-                    <p class="monolith-copy max-w-[62ch] text-[#52504A]">
-                      {story.body}
-                    </p>
-                    <div class="mt-5 inline-flex flex-wrap items-center gap-2.5 font-mono text-[0.84rem]">
-                      <span class="rounded-[4px] border border-[#DCD9D0] bg-[#FFFFFF] px-2.5 py-1 text-[#52504A]">
-                        {story.before}
-                      </span>
-                      <svg
-                        width="16"
-                        height="16"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="1.75"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        class="text-[#52504A]"
-                        aria-hidden="true"
-                      >
-                        <path d="M5 12h14" />
-                        <path d="m13 6 6 6-6 6" />
-                      </svg>
-                      <span class="rounded-[4px] border border-[#15803D]/30 bg-[#15803D]/10 px-2.5 py-1 font-medium text-[#15803D]">
-                        {story.after}
-                      </span>
-                    </div>
-                  </div>
-                </article>
-              ))
-            }
-          </div>
-        </div>
-      </section>
-
-      <!-- BENTO SECTION: POST-QUANTUM READY, VERIFIABLY OFFLINE (FROM CURRENT) -->
-      <div class="band-obsidian cv-auto">
-        <SecurityBento />
-      </div>
-
-      <!-- BAND 3: OBSIDIAN — CLI & INTERACTIVE RATATUI TUI -->
-      <section id="interfaces" class="band-obsidian cv-auto border-t border-[#262626] py-20 sm:py-28 lg:py-32">
-        <div class="mx-auto max-w-[1320px] px-5 sm:px-8">
-          <div class="grid items-center gap-12 lg:grid-cols-12 lg:gap-14">
-            <!-- Left column: CLI & Ratatui explanation + copyable subcommands -->
-            <div class="lg:col-span-5">
-              <h2 class="monolith-h2 text-[#F4F3EF]">
-                Faster in the terminal
-              </h2>
-              <p class="monolith-lead mt-5 max-w-[46ch] text-[#A3A19B]">
-                If you work in the terminal,{' '}
-                <span class="font-mono text-[#F4F3EF]">malaka-cli</span> skips the desktop window
-                and runs directly in your shell. It is written in Rust with{' '}
-                <span class="font-mono text-[#F4F3EF]">Ratatui</span> for keyboard navigation and
-                uses the same <span class="font-mono text-[#F4F3EF]">malaka-core</span> library as
-                the desktop app.
-              </p>
-              <p class="monolith-copy mt-4 max-w-[46ch] text-[#A3A19B]">
-                Run <span class="font-mono text-[#F4F3EF]">malaka-cli</span> with no arguments to
-                open the terminal interface, or call{' '}
-                <span class="font-mono text-[#F4F3EF]">lock</span>,{' '}
-                <span class="font-mono text-[#F4F3EF]">inspect</span>, and{' '}
-                <span class="font-mono text-[#F4F3EF]">unlock</span> in shell scripts.
-              </p>
-            </div>
-
-            <!-- Right column: Actual Ratatui TUI Screen -->
-            <div class="lg:col-span-7">
-              <div class="overflow-hidden rounded-[6px] border border-[#262626] bg-[#151515]">
-                <div class="flex items-center justify-between border-b border-[#262626] bg-[#0C0C0C] px-4 py-3">
-                  <div class="flex items-center gap-2">
-                    <span class="h-2.5 w-2.5 rounded-full bg-[#333333]"></span>
-                    <span class="h-2.5 w-2.5 rounded-full bg-[#333333]"></span>
-                    <span class="h-2.5 w-2.5 rounded-full bg-[#333333]"></span>
-                    <span class="ml-2 font-mono text-[0.8125rem] text-[#A3A19B]">
-                      malaka-cli
-                    </span>
-                  </div>
-                  <span class="font-mono text-[0.8125rem] text-[#A3A19B] tabular-nums">
-                    {RELEASE.version}
-                  </span>
-                </div>
-                <div class="bg-[#0C0C0C] p-2.5">
-                  <video
-                    width="1100"
-                    height="680"
-                    autoplay
-                    loop
-                    muted
-                    playsinline
-                    preload="none"
-                    poster={`${base}/demo-poster.webp`}
-                    aria-label="Malaka CLI and interactive Ratatui terminal interface with keyboard navigation"
-                    class="block aspect-[1100/680] w-full rounded-[3px]"
-                  >
-                    <source src={`${base}/demo.webm`} type="video/webm" />
-                    <source src={`${base}/demo.mp4`} type="video/mp4" />
-                  </video>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Copyable Install Commands -->
-          <div class="mt-14 border-t border-[#262626] pt-10">
-            <h3 class="monolith-h3 mb-5 text-[#F4F3EF]">
-              CLI installation
-            </h3>
-            <div class="divide-y divide-[#262626] rounded-[4px] border border-[#262626] bg-[#151515]">
-              {
-                installRows.map((row) => (
-                  <div class="flex flex-col gap-2.5 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:px-5">
-                    <div class="min-w-0 flex-1">
-                      <div class="text-[0.8125rem] text-[#A3A19B]">{row.label}</div>
-                      <code class="mt-1 block overflow-x-auto font-mono text-[0.8125rem] text-[#F4F3EF]">
-                        {row.command}
-                      </code>
-                    </div>
-                    <button
-                      type="button"
-                      data-copy={row.command}
-                      class="copy-btn shrink-0 self-start cursor-pointer rounded-[4px] border border-[#262626] bg-[#0C0C0C] px-3 py-1.5 font-mono text-[0.8125rem] text-[#F4F3EF] transition-colors duration-150 hover:border-[#FF4D00] hover:text-[#FF4D00] sm:self-center"
-                    >
-                      Copy
-                    </button>
-                  </div>
-                ))
-              }
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- BAND 4: OBSIDIAN CONTINUED (HAIRLINE SEPARATED) — POST-QUANTUM & OFFLINE VERIFICATION -->
-      <section id="audit" class="band-obsidian cv-auto border-t border-[#262626] py-20 sm:py-28 lg:py-32">
-        <div class="mx-auto max-w-[1320px] px-5 sm:px-8">
-          <div class="grid gap-12 lg:grid-cols-12 lg:gap-14">
-            <!-- Left column: Thesis + Spec links -->
-            <div class="lg:col-span-5">
-              <h2 class="monolith-h2 text-[#F4F3EF]">
-                Don't trust, verify
-              </h2>
-              <p class="mt-5 max-w-[46ch] text-[1.0625rem] leading-[1.6] text-[#A3A19B]">
-                <span class="font-mono text-[#F4F3EF]">SPEC.md</span> and{' '}
-                <span class="font-mono text-[#F4F3EF]">SECURITY.md</span> document every cipher,
-                chunk boundary, and offline rule in plain text. The Rust compiler and CI dependency
-                policy enforce them.
-              </p>
-
-              <div class="mt-8 flex flex-wrap gap-3">
-                <a
-                  href={RELEASE.specUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="monolith-btn-ghost inline-flex items-center gap-2 rounded-[4px] px-4 py-2.5 font-mono text-[0.875rem] no-underline"
-                >
-                  <span>Read SPEC.md</span>
-                  <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                    <path d="M4.5 11.5L11.5 4.5M11.5 4.5H6M11.5 4.5V10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
-                  </svg>
-                </a>
-                <a
-                  href={RELEASE.securityUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="monolith-btn-ghost inline-flex items-center gap-2 rounded-[4px] px-4 py-2.5 font-mono text-[0.875rem] no-underline"
-                >
-                  <span>Read SECURITY.md</span>
-                  <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                    <path d="M4.5 11.5L11.5 4.5M11.5 4.5H6M11.5 4.5V10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
-                  </svg>
-                </a>
-              </div>
-
-              <!-- Honest Threat Boundaries -->
-              <div class="mt-10 rounded-[4px] border border-[#262626] bg-[#151515] p-5 sm:p-6">
-                <h3 class="font-display text-[1.125rem] font-semibold text-[#F4F3EF]">
-                  Honest boundaries
-                </h3>
-                <ul class="mt-3.5 space-y-3 text-[0.9375rem] leading-[1.55] text-[#A3A19B]">
-                  <li>
-                    <strong class="font-medium text-[#F4F3EF]">No key recovery.</strong> If you
-                    forget your passphrase, nobody can unlock your file.
-                  </li>
-                  <li>
-                    <strong class="font-medium text-[#F4F3EF]">Not endpoint antivirus.</strong>{' '}
-                    Malaka protects files at rest and in transit, not against keyloggers already
-                    running on your device.
-                  </li>
-                  <li>
-                    <strong class="font-medium text-[#F4F3EF]">Public beta, {RELEASE.version}.</strong>{' '}
-                    Keep verified plaintext backups of irreplaceable files during beta.
-                  </li>
-                </ul>
-              </div>
-            </div>
-
-            <!-- Right column: Asymmetric Spec Ledger -->
-            <div class="lg:col-span-7">
-              <div class="divide-y divide-[#262626] border-y border-[#262626]">
-                {
-                  securitySpecs.map((item) => (
-                    <div class="py-7 sm:py-8">
-                      <h3 class="font-display text-[1.375rem] font-semibold tracking-[-0.02em] text-[#F4F3EF]">
-                        {item.term}
-                      </h3>
-                      <div class="mt-1.5 font-mono text-[0.875rem] text-[#FF4D00]">
-                        {item.spec}
-                      </div>
-                      <p class="mt-3 max-w-[60ch] text-[0.95rem] leading-[1.6] text-[#A3A19B]">
-                        {item.detail}
-                      </p>
-                    </div>
-                  ))
-                }
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- BAND 5: FULL-BLEED WARM CHALK — RELEASE 2 PIPELINE + CLOSING CTA + FOOTER -->
-      <section id="release-2" class="band-chalk cv-auto pt-20 pb-28 sm:pt-28 sm:pb-32">
-        <div class="mx-auto max-w-[1320px] px-5 sm:px-8">
-          <!-- Release 2 Pipeline -->
-          <div class="grid gap-10 lg:grid-cols-12">
-            <div class="lg:col-span-5">
-              <h2 class="monolith-h2 text-[#111111]">
-                What comes next in Release 2
-              </h2>
-              <p class="mt-5 max-w-[44ch] text-[1.0625rem] leading-[1.6] text-[#52504A]">
-                The <span class="font-mono text-[#111111]">.mlk</span> v1 file format already
-                reserves the header modes needed for mobile and hardware-key unlocking, so files you
-                lock today stay forward-compatible.
-              </p>
-            </div>
-
-            <div class="lg:col-span-7">
-              <div class="divide-y divide-[#DCD9D0] border-y border-[#DCD9D0]">
-                {
-                  release2Items.map((item) => (
-                    <div class="py-7 sm:py-8">
-                      <h3 class="font-display text-[1.375rem] font-semibold tracking-[-0.02em] text-[#111111]">
-                        {item.title}
-                      </h3>
-                      <p class="mt-2.5 max-w-[58ch] text-[0.95rem] leading-[1.6] text-[#52504A]">
-                        {item.body}
-                      </p>
-                    </div>
-                  ))
-                }
-              </div>
-            </div>
-          </div>
-
-          <!-- Monumental Closing Download CTA -->
-          <div class="mt-20 border-t border-[#DCD9D0] pt-16 sm:mt-28 sm:pt-20">
-            <div class="grid gap-8 lg:grid-cols-12 lg:items-end">
-              <div class="lg:col-span-8">
-                <h2 class="monolith-display text-[#111111]">
-                  Ready when you are
-                </h2>
-                <p class="monolith-lead mt-5 max-w-[54ch] text-[#52504A]">
-                  Download Malaka Desktop or install{' '}
-                  <span class="font-mono text-[#111111]">malaka-cli</span>. It is free, open source
-                  under <span class="font-mono text-[#111111]">{RELEASE.license}</span>, and ships
-                  with SHA-256 checksums.
-                </p>
-              </div>
-              <div class="flex flex-wrap items-center gap-4 lg:col-span-4 lg:justify-end">
-                <button
-                  type="button"
-                  data-open-download
-                  class="monolith-btn-primary inline-flex cursor-pointer items-center gap-2.5 rounded-[4px] px-6 py-4 text-[1rem] font-medium"
-                >
-                  <span>Download {RELEASE.version}</span>
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <!-- Footer -->
-          <footer class="mt-20 border-t border-[#DCD9D0] pt-8">
-            <div class="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
-              <div class="flex items-center">
-                <span class="font-display text-[1rem] font-semibold text-[#111111]">Malaka</span>
-              </div>
-
-              <div class="flex flex-wrap items-center gap-6 text-[0.875rem] text-[#52504A]">
-                <a
-                  href={RELEASE.repoUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="transition-colors duration-150 hover:text-[#111111]"
-                >
-                  GitHub
-                </a>
-                <a
-                  href={RELEASE.releasesUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="transition-colors duration-150 hover:text-[#111111]"
-                >
-                  Releases
-                </a>
-                <a
-                  href={RELEASE.checksumsUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="font-mono transition-colors duration-150 hover:text-[#111111]"
-                >
-                  SHA256SUMS.txt
-                </a>
-                <span class="font-mono text-[0.8125rem] text-[#52504A]">{RELEASE.license}</span>
-              </div>
-            </div>
-          </footer>
-        </div>
-      </section>
+  <body>
+    <a
+      href="#main-content"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-[4px] focus:bg-white focus:px-3 focus:py-2 focus:text-[0.875rem] focus:font-medium focus:text-[#08080a]"
+    >
+      Skip to main content
+    </a>
+    <Header />
+    <main id="main-content">
+      <Hero />
+      <UseCases />
+      <Security />
+      <Boundaries />
+      <CliSection />
+      <Roadmap />
+      <FinalCta />
     </main>
-
     <DownloadDialog />
 
-    <style>
-      :root {
-        --m-obsidian: #0C0C0C;
-        --m-obsidian-surface: #151515;
-        --m-obsidian-hairline: #262626;
-        --m-obsidian-ink: #F4F3EF;
-        --m-obsidian-secondary: #A3A19B;
-
-        --m-chalk: #F4F3EF;
-        --m-chalk-surface: #FFFFFF;
-        --m-chalk-hairline: #DCD9D0;
-        --m-chalk-ink: #111111;
-        --m-chalk-secondary: #52504A;
-
-        --m-orange: #FF4D00;
-        --m-orange-hover: #E04300;
-        --m-forest-light: #15803D;
-        --m-forest-dark: #22C55E;
-
-        --font-display: 'Bricolage Grotesque Variable', ui-sans-serif, system-ui, sans-serif;
-        --font-body: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
-        --font-code: 'JetBrains Mono Variable', ui-monospace, SFMono-Regular, monospace;
-
-        /* Harmonize DownloadDialog tokens with Monolith Obsidian + Orange */
-        --color-canvas: #0C0C0C;
-        --color-elevated: #151515;
-        --color-surface: #1E1E1E;
-        --color-hairline: #262626;
-        --color-hairline-strong: #3A3A3A;
-        --color-accent: #FF4D00;
-        --color-accent-hover: #E04300;
-        --color-ink: #F4F3EF;
-        --color-ink-secondary: #A3A19B;
-        --color-ink-muted: #7C7A74;
-      }
-
-      .monolith-root {
-        background-color: var(--m-obsidian);
-        color: var(--m-obsidian-ink);
-        font-family: var(--font-body);
-        caret-color: var(--m-orange);
-        scrollbar-color: #363636 #0C0C0C;
-        scrollbar-width: thin;
-      }
-
-      .monolith-body {
-        margin: 0;
-        background-color: var(--m-obsidian);
-        color: var(--m-obsidian-ink);
-        font-family: var(--font-body);
-        -webkit-font-smoothing: antialiased;
-        overflow-x: clip;
-      }
-
-      /* Browser surfaces: selection, focus ring, scrollbar */
-      ::selection {
-        background-color: #FF4D00;
-        color: #FFFFFF;
-      }
-
-      :focus-visible {
-        outline: 2px solid var(--m-orange);
-        outline-offset: 3px;
-      }
-
-      ::-webkit-scrollbar {
-        width: 10px;
-        height: 10px;
-      }
-      ::-webkit-scrollbar-track {
-        background: #0C0C0C;
-      }
-      ::-webkit-scrollbar-thumb {
-        background: #2C2C2C;
-        border: 2px solid #0C0C0C;
-        border-radius: 999px;
-      }
-      ::-webkit-scrollbar-thumb:hover {
-        background: #FF4D00;
-      }
-
-      /* Typography roles */
-      .font-display {
-        font-family: var(--font-display);
-      }
-
-      .font-mono {
-        font-family: var(--font-code);
-      }
-
-      .monolith-display {
-        font-family: var(--font-display);
-        font-size: clamp(2.5rem, 5.4vw + 0.65rem, 5.4rem);
-        font-weight: 700;
-        line-height: 0.97;
-        letter-spacing: -0.035em;
-        text-wrap: balance;
-      }
-
-      .monolith-subtitle {
-        font-family: var(--font-display);
-        font-size: clamp(1.2rem, 1.5vw + 0.85rem, 1.75rem);
-        font-weight: 500;
-        line-height: 1.25;
-        letter-spacing: -0.02em;
-      }
-
-      .monolith-h2 {
-        font-family: var(--font-display);
-        font-size: clamp(1.85rem, 3.2vw + 0.7rem, 3.35rem);
-        font-weight: 700;
-        line-height: 1.04;
-        letter-spacing: -0.03em;
-        text-wrap: balance;
-      }
-
-      .monolith-h3 {
-        font-family: var(--font-display);
-        font-size: clamp(1.35rem, 1.4vw + 0.85rem, 1.85rem);
-        font-weight: 600;
-        line-height: 1.15;
-        letter-spacing: -0.025em;
-      }
-
-      .monolith-manifest-title {
-        font-family: var(--font-display);
-        font-size: clamp(1.5rem, 1.8vw + 0.85rem, 2.15rem);
-        font-weight: 600;
-        line-height: 1.12;
-        letter-spacing: -0.03em;
-      }
-
-      .monolith-lead {
-        font-size: clamp(0.98rem, 0.35vw + 0.88rem, 1.125rem);
-        line-height: 1.62;
-      }
-
-      .monolith-copy {
-        font-size: clamp(0.9375rem, 0.2vw + 0.88rem, 1.025rem);
-        line-height: 1.6;
-      }
-
-      /* Alternating full-bleed bands */
-      .band-obsidian {
-        background-color: var(--m-obsidian);
-        color: var(--m-obsidian-ink);
-      }
-
-      .band-chalk {
-        background-color: var(--m-chalk);
-        color: var(--m-chalk-ink);
-      }
-
-      /* Header */
-      .monolith-header {
-        background-color: #0C0C0C;
-        transition: border-color 180ms ease;
-      }
-
-      .monolith-header.is-scrolled {
-        border-bottom-color: #262626;
-      }
-
-      /* Buttons */
-      .monolith-btn-primary {
-        background-color: var(--m-orange);
-        color: #FFFFFF;
-        border: 1px solid var(--m-orange);
-        transition: background-color 150ms ease, border-color 150ms ease, transform 120ms ease;
-      }
-
-      .monolith-btn-primary:hover {
-        background-color: var(--m-orange-hover);
-        border-color: var(--m-orange-hover);
-      }
-
-      .monolith-btn-primary:active {
-        transform: translateY(1px);
-      }
-
-      .monolith-btn-primary:disabled {
-        opacity: 0.65;
-        cursor: wait;
-      }
-
-      .hero-download-btn {
-        transition:
-          background-color 150ms ease,
-          border-color 150ms ease,
-          box-shadow 180ms ease;
-      }
-
-      .hero-download-btn:hover {
-        box-shadow: 0 0 0 3px rgba(255, 77, 0, 0.28);
-      }
-
-      .monolith-btn-ghost {
-        background-color: transparent;
-        color: #F4F3EF;
-        border: 1px solid #262626;
-        transition: border-color 150ms ease, background-color 150ms ease;
-      }
-
-      .monolith-btn-ghost:hover {
-        border-color: #52504A;
-        background-color: #151515;
-      }
-
-      /* Harmonize GuiSimulator specular border beam with Monolith Orange */
-      :global(.beam-frame::before) {
-        background: radial-gradient(
-          320px circle at var(--beam-x, 50%) var(--beam-y, 0%),
-          rgba(255, 77, 0, 0.85),
-          rgba(255, 77, 0, 0.18) 38%,
-          transparent 65%
-        );
-      }
-
-      /* Reduced motion */
-      @media (prefers-reduced-motion: reduce) {
-        *,
-        *::before,
-        *::after {
-          animation-duration: 0.01ms !important;
-          animation-iteration-count: 1 !important;
-          transition-duration: 0.01ms !important;
-          scroll-behavior: auto !important;
-        }
-      }
-    </style>
-
     <script>
-      // 1. Header scroll border
-      const header = document.getElementById('monolith-header');
+      const header = document.getElementById('v2-header');
       const syncHeader = () => {
         if (!header) return;
-        header.classList.toggle('is-scrolled', window.scrollY > 12);
+        header.classList.toggle('is-scrolled', window.scrollY > 10);
       };
       syncHeader();
       window.addEventListener('scroll', syncHeader, { passive: true });
+
+      const cliVideo = document.getElementById('cli-demo-video') as HTMLVideoElement | null;
+      if (cliVideo && 'IntersectionObserver' in window) {
+        const videoObserver = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                cliVideo.play().catch(() => {});
+              } else {
+                cliVideo.pause();
+              }
+            });
+          },
+          { rootMargin: '120px 0px', threshold: 0.1 },
+        );
+        videoObserver.observe(cliVideo);
+      }
     </script>
   </body>
 </html>

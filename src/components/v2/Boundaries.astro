@@ -1,0 +1,47 @@
+---
+import { RELEASE } from '../../config/release';
+
+const boundaries = [
+  {
+    title: 'No key recovery',
+    body: 'If you lose your passphrase, nobody can unlock the file. Malaka stores no keys, runs no servers, and has no reset path.',
+  },
+  {
+    title: 'Not endpoint protection',
+    body: 'Malaka protects files at rest and in transit. It cannot stop malware or keyloggers already running on your device.',
+  },
+  {
+    title: `Beta release, ${RELEASE.version}`,
+    body: 'Malaka is under active beta testing. Keep verified plaintext backups of irreplaceable files.',
+  },
+] as const;
+---
+
+<section id="boundaries" class="cv-auto border-t border-white/[0.08] py-20 sm:py-24">
+  <div class="mx-auto max-w-[1280px] px-5 sm:px-8">
+    <div class="max-w-[680px]">
+      <h2 class="v2-h2">What Malaka does not do</h2>
+      <p class="v2-lead mt-4 max-w-[60ch]">
+        Malaka is an offline encryption tool, not a managed cloud service. Because there are no
+        accounts, servers, or key escrow, your passphrase is the only thing that can unlock a{' '}
+        <span class="v2-mono text-[#ededef]">.mlk</span> file.
+      </p>
+      <p class="v2-lead mt-3 max-w-[60ch]">
+        Malaka protects files at rest and when you move them across cloud drives or USB sticks. It
+        does not secure an already compromised computer, and it leaves your original plaintext file
+        on disk until you decide to remove it.
+      </p>
+    </div>
+
+    <div class="mt-10 grid grid-cols-1 gap-4 md:grid-cols-3 md:gap-8">
+      {
+        boundaries.map((item) => (
+          <article class="rounded-[6px] border border-white/[0.08] bg-[#0e0e10] p-6">
+            <h3 class="v2-h3">{item.title}</h3>
+            <p class="v2-body mt-3">{item.body}</p>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</section>

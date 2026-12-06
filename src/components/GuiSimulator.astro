@@ -1,49 +1,58 @@
 ---
 import { RELEASE } from '../config/release';
+
+interface Props {
+  showSamples?: boolean;
+}
+
+const { showSamples = true } = Astro.props;
 ---
 
 <div id="gui-stage" class="relative mx-auto max-w-[820px]">
-  <!-- #4 Sample File Chips (Click or Drag into Dropzone) -->
-  <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
-    <span class="text-[length:var(--text-sm)] text-ink-muted">
-      Pick a sample file to test the desktop app in your browser.
-    </span>
-    <div class="flex flex-wrap items-center gap-2" id="sample-chips">
-      <button
-        type="button"
-        draggable="true"
-        data-sample-file="passport.pdf"
-        data-sample-size="1.8 MB"
-        data-sample-type="PDF Document"
-        class="sample-chip group inline-flex cursor-pointer items-center gap-2 rounded-[4px] border border-hairline bg-elevated px-3 py-1.5 font-mono text-[length:var(--text-sm)] text-ink-secondary transition-colors duration-150 hover:border-accent/70 hover:text-ink"
-      >
-        <span class="h-1.5 w-1.5 rounded-full bg-rose"></span>
-        <span>passport.pdf</span>
-      </button>
-      <button
-        type="button"
-        draggable="true"
-        data-sample-file="family-photo.png"
-        data-sample-size="4.2 MB"
-        data-sample-type="PNG Image"
-        class="sample-chip group inline-flex cursor-pointer items-center gap-2 rounded-[4px] border border-hairline bg-elevated px-3 py-1.5 font-mono text-[length:var(--text-sm)] text-ink-secondary transition-colors duration-150 hover:border-accent/70 hover:text-ink"
-      >
-        <span class="h-1.5 w-1.5 rounded-full bg-accent"></span>
-        <span>family-photo.png</span>
-      </button>
-      <button
-        type="button"
-        draggable="true"
-        data-sample-file="backup-keys.txt"
-        data-sample-size="12 KB"
-        data-sample-type="Plain Text"
-        class="sample-chip group inline-flex cursor-pointer items-center gap-2 rounded-[4px] border border-hairline bg-elevated px-3 py-1.5 font-mono text-[length:var(--text-sm)] text-ink-secondary transition-colors duration-150 hover:border-accent/70 hover:text-ink"
-      >
-        <span class="h-1.5 w-1.5 rounded-full bg-emerald"></span>
-        <span>backup-keys.txt</span>
-      </button>
-    </div>
-  </div>
+  {
+    showSamples && (
+      <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <span class="text-[length:var(--text-sm)] text-ink-muted">
+          Pick a sample file to test the desktop app in your browser.
+        </span>
+        <div class="flex flex-wrap items-center gap-2" id="sample-chips">
+          <button
+            type="button"
+            draggable="true"
+            data-sample-file="passport.pdf"
+            data-sample-size="1.8 MB"
+            data-sample-type="PDF Document"
+            class="sample-chip group inline-flex cursor-pointer items-center gap-2 rounded-[4px] border border-hairline bg-elevated px-3 py-1.5 font-mono text-[length:var(--text-sm)] text-ink-secondary transition-colors duration-150 hover:border-accent/70 hover:text-ink"
+          >
+            <span class="h-1.5 w-1.5 rounded-full bg-rose"></span>
+            <span>passport.pdf</span>
+          </button>
+          <button
+            type="button"
+            draggable="true"
+            data-sample-file="family-photo.png"
+            data-sample-size="4.2 MB"
+            data-sample-type="PNG Image"
+            class="sample-chip group inline-flex cursor-pointer items-center gap-2 rounded-[4px] border border-hairline bg-elevated px-3 py-1.5 font-mono text-[length:var(--text-sm)] text-ink-secondary transition-colors duration-150 hover:border-accent/70 hover:text-ink"
+          >
+            <span class="h-1.5 w-1.5 rounded-full bg-accent"></span>
+            <span>family-photo.png</span>
+          </button>
+          <button
+            type="button"
+            draggable="true"
+            data-sample-file="backup-keys.txt"
+            data-sample-size="12 KB"
+            data-sample-type="Plain Text"
+            class="sample-chip group inline-flex cursor-pointer items-center gap-2 rounded-[4px] border border-hairline bg-elevated px-3 py-1.5 font-mono text-[length:var(--text-sm)] text-ink-secondary transition-colors duration-150 hover:border-accent/70 hover:text-ink"
+          >
+            <span class="h-1.5 w-1.5 rounded-full bg-emerald"></span>
+            <span>backup-keys.txt</span>
+          </button>
+        </div>
+      </div>
+    )
+  }
 
   <!-- #4 Cursor-Tracked 1px Specular Beam Frame around #1 malaka-desktop Window -->
   <div id="beam-window" class="beam-frame shadow-[0_24px_80px_rgba(0,0,0,0.65)]">
@@ -57,7 +66,7 @@ import { RELEASE } from '../config/release';
 
       <!-- Connected Segmented Mode Switcher (Encrypt | Decrypt | Inspect) -->
       <div
-        class="relative grid grid-cols-3 rounded-[4px] border border-hairline bg-canvas p-0.5 text-[length:var(--text-sm)]"
+        class="relative grid w-full grid-cols-3 rounded-[4px] border border-hairline bg-canvas p-0.5 text-[length:var(--text-sm)] sm:w-auto"
         id="sim-tabs"
       >
         <button
@@ -178,7 +187,7 @@ import { RELEASE } from '../config/release';
           <button
             type="button"
             id="sim-lock-btn"
-            class="relative flex w-full cursor-pointer items-center justify-center gap-2 overflow-hidden rounded-[4px] border border-hairline-strong bg-surface px-5 py-3 text-[length:var(--text-body)] font-medium text-ink transition-colors duration-150 hover:border-accent hover:bg-surface/80 disabled:cursor-not-allowed disabled:opacity-50"
+            class="relative flex w-full cursor-pointer items-center justify-center gap-2 overflow-hidden rounded-[4px] border border-hairline-strong bg-surface px-5 py-3 text-[length:var(--text-body)] font-medium text-ink transition-colors duration-150 hover:border-white/35 hover:bg-surface/80 disabled:cursor-not-allowed disabled:opacity-50"
           >
             <span id="sim-lock-btn-text">Lock file</span>
             <span
@@ -283,7 +292,7 @@ import { RELEASE } from '../config/release';
         <button
           type="button"
           id="sim-unlock-btn"
-          class="w-full cursor-pointer rounded-[4px] border border-hairline-strong bg-surface px-5 py-3 text-[length:var(--text-body)] font-medium text-ink transition-colors duration-150 hover:border-accent hover:bg-surface/80"
+          class="w-full cursor-pointer rounded-[4px] border border-hairline-strong bg-surface px-5 py-3 text-[length:var(--text-body)] font-medium text-ink transition-colors duration-150 hover:border-white/35 hover:bg-surface/80"
         >
           Verify and unlock file
         </button>

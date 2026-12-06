@@ -1,0 +1,43 @@
+---
+const cases = [
+  {
+    title: 'Identity documents',
+    body: 'Keep passport scans and tax returns in your existing cloud backup. The .mlk file stays unreadable until you unlock it on your computer.',
+    example: '2026-passport.mlk',
+  },
+  {
+    title: 'Work drafts',
+    body: 'Share sensitive contracts or board documents on a USB drive with no account required. Anyone with the passphrase can unlock it.',
+    example: 'contract-draft.mlk',
+  },
+  {
+    title: 'Private photos',
+    body: 'Store family photos on a shared plan without exposing private images. No virtual drives or kernel extensions.',
+    example: 'private-album.mlk',
+  },
+] as const;
+---
+
+<section id="use-cases" class="cv-auto border-t border-white/[0.08] py-20 sm:py-24">
+  <div class="mx-auto max-w-[1280px] px-5 sm:px-8">
+    <div class="max-w-[640px]">
+      <h2 class="v2-h2">When you need offline encryption</h2>
+    </div>
+
+    <div class="mt-10 grid grid-cols-1 gap-4 md:grid-cols-3 md:gap-8">
+      {
+        cases.map((item) => (
+          <article class="flex flex-col justify-between rounded-[6px] border border-white/[0.08] bg-[#0e0e10] p-6">
+            <div>
+              <h3 class="v2-h3">{item.title}</h3>
+              <p class="v2-body mt-3">{item.body}</p>
+            </div>
+            <div class="mt-6 border-t border-white/[0.08] pt-4">
+              <span class="v2-mono text-[0.8125rem] text-[#eab308]">{item.example}</span>
+            </div>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</section>

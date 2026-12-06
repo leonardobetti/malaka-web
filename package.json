@@ -10,9 +10,8 @@
     "check": "astro check"
   },
   "dependencies": {
-    "@fontsource-variable/bricolage-grotesque": "^5.3.0",
+    "@fontsource-variable/geist-mono": "^5.3.0",
     "@fontsource-variable/inter": "latest",
-    "@fontsource-variable/jetbrains-mono": "latest",
     "@tailwindcss/vite": "latest",
     "astro": "latest",
     "tailwindcss": "latest"

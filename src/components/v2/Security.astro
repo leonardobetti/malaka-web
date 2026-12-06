@@ -1,0 +1,79 @@
+---
+import { RELEASE } from '../../config/release';
+
+const specs = [
+  {
+    term: 'Authenticated cipher',
+    value: 'XChaCha20-Poly1305',
+    detail:
+      'Encrypts files in 64 KiB chunks with a 256-bit key and 192-bit nonce. Symmetric-only encryption avoids RSA and elliptic-curve key exchange, keeping a 128-bit post-quantum margin against Grover search.',
+  },
+  {
+    term: 'Key derivation',
+    value: 'Argon2id, 64 MiB',
+    detail:
+      'Derives a file-specific key from a random 16-byte salt and 64 MiB of RAM. The memory cost slows offline GPU and ASIC guessing.',
+  },
+  {
+    term: 'Offline proof',
+    value: 'deny.toml network ban',
+    detail:
+      'CI fails the build if reqwest, hyper, ureq, rustls, or native-tls enter the dependency graph. The binary ships with no HTTP or TLS client code.',
+  },
+  {
+    term: 'Memory safety',
+    value: '#![forbid(unsafe_code)]',
+    detail:
+      'Core and CLI crates forbid unsafe Rust. Passphrases and derived keys live inside zeroize::Zeroizing buffers that zero RAM on drop.',
+  },
+] as const;
+---
+
+<section id="security" class="cv-auto border-t border-white/[0.08] py-20 sm:py-24">
+  <div class="mx-auto max-w-[1280px] px-5 sm:px-8">
+    <div class="grid gap-12 lg:grid-cols-12 lg:gap-14">
+      <div class="lg:col-span-5">
+        <h2 class="v2-h2">Verifiable security</h2>
+        <p class="v2-lead mt-4 max-w-[44ch]">
+          Malaka documents every cipher, chunk size, and offline rule in{' '}
+          <span class="v2-mono text-[#ededef]">SPEC.md</span> and{' '}
+          <span class="v2-mono text-[#ededef]">SECURITY.md</span>. The Rust compiler and CI enforce
+          them.
+        </p>
+
+        <div class="mt-6 flex flex-wrap gap-3">
+          <a
+            href={RELEASE.specUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="v2-btn-ghost v2-mono inline-flex items-center px-3.5 py-2 text-[0.8125rem] no-underline"
+          >
+            Read SPEC.md
+          </a>
+          <a
+            href={RELEASE.securityUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="v2-btn-ghost v2-mono inline-flex items-center px-3.5 py-2 text-[0.8125rem] no-underline"
+          >
+            Read SECURITY.md
+          </a>
+        </div>
+      </div>
+
+      <div class="lg:col-span-7">
+        <div class="divide-y divide-white/[0.08] border-y border-white/[0.08]">
+          {
+            specs.map((item) => (
+              <div class="py-6 sm:py-7">
+                <h3 class="v2-h3">{item.term}</h3>
+                <div class="v2-mono mt-1 text-[0.875rem] text-[#eab308]">{item.value}</div>
+                <p class="v2-body mt-2.5 max-w-[60ch]">{item.detail}</p>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

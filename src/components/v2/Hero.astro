@@ -1,0 +1,54 @@
+---
+import { RELEASE } from '../../config/release';
+import GuiSimulator from '../GuiSimulator.astro';
+---
+
+<section id="top" class="pt-16 pb-20 sm:pt-20 sm:pb-24">
+  <div class="mx-auto max-w-[1280px] px-5 sm:px-8">
+    <div class="mx-auto max-w-[960px] text-center">
+      <h1 class="v2-display">
+        Protect your data
+      </h1>
+      <p class="v2-lead mx-auto mt-5 max-w-[58ch]">
+        <span class="text-[#ededef]">Malaka is a simple tool for digital self-defense.</span> Lock
+        any file into a standalone <span class="v2-mono text-[#ededef]">.mlk</span> file on your
+        computer before uploading to cloud storage or USB drives. Malaka runs offline on desktop and
+        in the terminal.
+      </p>
+
+      <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
+        <button
+          type="button"
+          data-open-download
+          class="shiny-cta"
+        >
+          <span class="shiny-cta-inner">
+            <span id="hero-download-label">Download Malaka</span>
+            <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path
+                d="M10 3.5V13M10 13L6.25 9.25M10 13L13.75 9.25M4 16.5H16"
+                stroke="currentColor"
+                stroke-width="1.75"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </span>
+        </button>
+
+        <a
+          href={RELEASE.repoUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center rounded-[6px] border border-hairline-strong bg-surface px-5 py-2.5 text-[0.9375rem] font-medium text-ink no-underline transition-colors duration-150 hover:border-white/35 hover:bg-surface/80"
+        >
+          View on GitHub
+        </a>
+      </div>
+    </div>
+
+    <div class="mt-14 sm:mt-16">
+      <GuiSimulator showSamples={false} />
+    </div>
+  </div>
+</section>

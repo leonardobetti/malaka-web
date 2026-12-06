@@ -1,0 +1,43 @@
+---
+const features = [
+  {
+    title: 'iOS and Android apps',
+    body: 'Run the same malaka-core Rust crate through UniFFI. Files locked on desktop unlock on mobile.',
+  },
+  {
+    title: 'FIDO2 hardware keys',
+    body: 'Unlock files with USB security keys using hmac-secret. Auth mode 0x02 is reserved in the header.',
+  },
+  {
+    title: 'Local device PIN',
+    body: 'Use device secure storage for PIN-based unlock. Auth mode 0x03 is reserved in the header.',
+  },
+] as const;
+---
+
+<section id="roadmap" class="cv-auto border-t border-white/[0.08] py-20 sm:py-24">
+  <div class="mx-auto max-w-[1280px] px-5 sm:px-8">
+    <div class="grid gap-10 lg:grid-cols-12 lg:gap-14">
+      <div class="lg:col-span-5">
+        <h2 class="v2-h2">Release 2 roadmap</h2>
+        <p class="v2-lead mt-4 max-w-[42ch]">
+          The <span class="v2-mono text-[#ededef]">.mlk</span> v1 header reserves modes for FIDO2
+          keys and mobile unlock, so files locked today stay forward-compatible.
+        </p>
+      </div>
+
+      <div class="lg:col-span-7">
+        <div class="divide-y divide-white/[0.08] border-y border-white/[0.08]">
+          {
+            features.map((item) => (
+              <div class="py-6 sm:py-7">
+                <h3 class="v2-h3">{item.title}</h3>
+                <p class="v2-body mt-2 max-w-[56ch]">{item.body}</p>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
