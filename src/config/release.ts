@@ -1,6 +1,7 @@
 export const RELEASE = {
   version: 'v0.1.0-beta.2',
   license: 'AGPL-3.0-only',
+  licenseUrl: 'https://www.gnu.org/licenses/agpl-3.0.en.html',
   repoUrl: 'https://github.com/leonardobetti/malaka',
   specUrl: 'https://github.com/leonardobetti/malaka/blob/main/SPEC.md',
   securityUrl: 'https://github.com/leonardobetti/malaka/blob/main/SECURITY.md',

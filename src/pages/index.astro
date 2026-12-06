@@ -13,6 +13,7 @@ import Boundaries from '../components/v2/Boundaries.astro';
 import CliSection from '../components/v2/CliSection.astro';
 import Roadmap from '../components/v2/Roadmap.astro';
 import FinalCta from '../components/v2/FinalCta.astro';
+import CommandPalette from '../components/v2/CommandPalette.astro';
 import DownloadDialog from '../components/DownloadDialog.astro';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
@@ -51,7 +52,7 @@ const jsonLd = {
   applicationCategory: 'SecurityApplication',
   operatingSystem: 'macOS, Linux, Windows',
   softwareVersion: RELEASE.version,
-  license: `${RELEASE.repoUrl}/blob/main/LICENSE`,
+  license: RELEASE.licenseUrl,
   downloadUrl: RELEASE.releasesUrl,
   codeRepository: RELEASE.repoUrl,
   programmingLanguage: 'Rust',
@@ -131,6 +132,7 @@ const jsonLd = {
       <FinalCta />
     </main>
     <DownloadDialog />
+    <CommandPalette />
 
     <script>
       const header = document.getElementById('v2-header');
