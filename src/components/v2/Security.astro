@@ -1,6 +1,8 @@
 ---
 import { RELEASE } from '../../config/release';
 
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+
 const specs = [
   {
     term: 'Authenticated cipher',
@@ -43,12 +45,10 @@ const specs = [
 
         <div class="mt-6 flex flex-wrap gap-3">
           <a
-            href={RELEASE.specUrl}
-            target="_blank"
-            rel="noopener noreferrer"
+            href={`${base}/spec`}
             class="v2-btn-ghost v2-mono inline-flex items-center px-3.5 py-2 text-[0.8125rem] no-underline"
           >
-            Read SPEC.md
+            Specs
           </a>
           <a
             href={RELEASE.securityUrl}

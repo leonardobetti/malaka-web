@@ -36,7 +36,7 @@ const boundaries = [
     <div class="mt-10 grid grid-cols-1 gap-4 md:grid-cols-3 md:gap-8">
       {
         boundaries.map((item) => (
-          <article class="rounded-[6px] border border-white/[0.08] bg-[#0e0e10] p-6">
+          <article class="rounded-[6px] border border-white/[0.08] bg-[#0e0e10] p-6 transition-colors duration-150 hover:bg-white/[0.10]">
             <h3 class="v2-h3">{item.title}</h3>
             <p class="v2-body mt-3">{item.body}</p>
           </article>
