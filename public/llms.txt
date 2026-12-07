@@ -6,11 +6,11 @@
 - Interactive .mlk Spec Explorer: https://leonardobetti.github.io/malaka/spec
 - Changelog: https://leonardobetti.github.io/malaka/changelog
 - Repository: https://github.com/leonardobetti/malaka
-- Latest release: v0.1.0-beta.2 (https://github.com/leonardobetti/malaka/releases/tag/v0.1.0-beta.2)
-- License: AGPL-3.0-only (https://github.com/leonardobetti/malaka/blob/main/LICENSE)
+- Latest release: v0.1.0 (https://github.com/leonardobetti/malaka/releases/tag/v0.1.0)
+- License: AGPL-3.0-only (https://www.gnu.org/licenses/agpl-3.0.en.html)
 - Wire specification: https://github.com/leonardobetti/malaka/blob/main/SPEC.md
 - Threat model: https://github.com/leonardobetti/malaka/blob/main/SECURITY.md
-- Checksums: https://github.com/leonardobetti/malaka/releases/download/v0.1.0-beta.2/SHA256SUMS.txt
+- Checksums: https://github.com/leonardobetti/malaka/releases/download/v0.1.0/SHA256SUMS.txt
 
 ## Summary
 
@@ -30,15 +30,14 @@ Malaka is a tool for digital self-defense that encrypts individual files into po
 
 - **No key recovery**: Losing the passphrase means the file cannot be decrypted.
 - **Not endpoint protection**: Malaka protects files at rest and in transit, not against malware or keyloggers already running on a compromised host.
-- **Beta status**: Currently `v0.1.0-beta.2`. Keep verified plaintext backups of irreplaceable files.
+- **Active beta testing**: Current release is `v0.1.0`. Malaka is under active beta testing. Keep verified plaintext backups of irreplaceable files.
 - **Original file preserved**: Locking creates a sibling `.mlk` file and leaves the original file on disk until the user removes it.
 
 ## Installation
 
-- Desktop binaries (macOS, Linux, Windows): https://github.com/leonardobetti/malaka/releases/tag/v0.1.0-beta.2
+- Desktop binaries (macOS, Linux, Windows): https://github.com/leonardobetti/malaka/releases/tag/v0.1.0
 - Shell installer (Linux and macOS): `curl -fsSL https://raw.githubusercontent.com/leonardobetti/malaka/main/scripts/install.sh | sh`
 - Homebrew (`malaka-cli`): `brew install --formula https://raw.githubusercontent.com/leonardobetti/malaka/main/packaging/homebrew/malaka-cli.rb`
-- Build from source: `mise install && mise exec -- cargo build --release --workspace`
 
 ## Release 2 Roadmap
 

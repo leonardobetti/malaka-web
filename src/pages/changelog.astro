@@ -94,11 +94,10 @@ const latinFontFaces = `
                 class="font-[510] tracking-[-0.025em] text-[#ededef]"
                 style="font-size: var(--v2-fs-h1); line-height: 1.08;"
               >
-                Changelog and releases
+                Changelog
               </h1>
               <p class="v2-lead mt-3 max-w-[58ch]">
-                Shipped releases, checksum-verified desktop and CLI artifacts, and planned work for
-                Release 2. Malaka follows{' '}
+                What shipped in each release and what comes next. Malaka uses{' '}
                 <a
                   href="https://semver.org/"
                   target="_blank"
@@ -156,9 +155,9 @@ const latinFontFaces = `
 
       <section class="border-t border-white/[0.08]">
         <div class="mx-auto max-w-[1280px] divide-y divide-white/[0.08] px-5 sm:px-8">
-          <!-- v0.1.0-beta.2 -->
+          <!-- v0.1.0 -->
           <article
-            id="v0.1.0-beta.2"
+            id="v0.1.0"
             data-release-status="shipped"
             class="grid gap-8 py-12 sm:py-16 lg:grid-cols-12 lg:gap-12"
           >
@@ -176,7 +175,7 @@ const latinFontFaces = `
                   </span>
                 </div>
 
-                <p class="mt-2 text-[0.875rem] text-[#82828e]">Public beta</p>
+                <p class="mt-2 text-[0.875rem] text-[#82828e]">Latest release</p>
 
                 <div class="mt-5 flex flex-wrap gap-2">
                   <a
@@ -200,44 +199,120 @@ const latinFontFaces = `
             </div>
 
             <div class="lg:col-span-8">
-              <h2 class="v2-h3">Unified desktop and CLI release bundles</h2>
+              <h2 class="v2-h3">Interactive installer, clearer file pickers, and security fixes</h2>
               <p class="v2-body mt-2.5 max-w-[64ch]">
-                Ships <span class="v2-mono text-[#ededef]">malaka-desktop</span> (Rust + GPUI) and{' '}
-                <span class="v2-mono text-[#ededef]">malaka-cli</span> (Rust + Ratatui) together
-                across macOS, Linux, and Windows, with SHA-256 verification and compile-time offline
-                enforcement.
+                First non-beta tag for macOS, Linux, and Windows. Malaka is still under active beta
+                testing, so keep verified copies of irreplaceable files.
               </p>
 
               <div class="mt-6 rounded-[6px] border border-white/[0.08] bg-[#0e0e10]">
                 <ul class="divide-y divide-white/[0.08] text-[0.9375rem] text-[#a1a1aa]">
                   <li class="p-4 sm:px-5">
-                    <span class="font-medium text-[#ededef]">Desktop bundles:</span>{' '}
-                    Prebuilt <span class="v2-mono text-[#ededef]">malaka-desktop</span> apps for
-                    macOS (Apple Silicon and Intel), Linux (AppImage), and Windows (
-                    <span class="v2-mono text-[0.8125rem] text-[#eab308]">
-                      {RELEASE.downloads.windowsX64.filename}
-                    </span>
-                    ).
+                    <span class="font-medium text-[#ededef]">Interactive shell installer:</span>{' '}
+                    Running <span class="v2-mono text-[#ededef]">curl | sh</span> opens a 5-option
+                    menu to install Desktop + CLI, CLI only, GUI only, or uninstall without touching
+                    your <span class="v2-mono text-[#ededef]">.mlk</span> files.
                   </li>
                   <li class="p-4 sm:px-5">
-                    <span class="font-medium text-[#ededef]">Terminal interface:</span>{' '}
-                    Unified <span class="v2-mono text-[#ededef]">malaka-cli</span> binary built with
-                    Ratatui, supporting interactive navigation alongside{' '}
+                    <span class="font-medium text-[#ededef]">Upfront checksum preview:</span>{' '}
+                    The installer fetches <span class="v2-mono text-[#ededef]">SHA256SUMS.txt</span>{' '}
+                    first, shows the expected hash and install path, and asks for confirmation
+                    before writing to disk. Scripted runs accept{' '}
+                    <span class="v2-mono text-[#eab308]">--yes</span>,{' '}
+                    <span class="v2-mono text-[#eab308]">--cli-only</span>,{' '}
+                    <span class="v2-mono text-[#eab308]">--gui-only</span>, and{' '}
+                    <span class="v2-mono text-[#eab308]">--uninstall</span>.
+                  </li>
+                  <li class="p-4 sm:px-5">
+                    <span class="font-medium text-[#ededef]">Clearer desktop pickers:</span>{' '}
+                    Native file dialogs in <span class="v2-mono text-[#ededef]">malaka-desktop</span>{' '}
+                    now label the confirm button <span class="text-[#ededef]">Select</span> when
+                    locking and <span class="text-[#ededef]">Select .mlk</span> when unlocking.
+                  </li>
+                  <li class="p-4 sm:px-5">
+                    <span class="font-medium text-[#ededef]">Security and CLI fixes:</span>{' '}
+                    Updated <span class="v2-mono text-[#ededef]">serde_json</span> to{' '}
+                    <span class="v2-mono text-[#ededef]">1.0.157</span> (fixes{' '}
+                    <span class="v2-mono text-[#ededef]">RUSTSEC-2026-0649</span> and{' '}
+                    <span class="v2-mono text-[#ededef]">RUSTSEC-2026-0650</span>) and fixed broken
+                    pipe handling when piping passphrases into the CLI.
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </article>
+
+          <!-- v0.1.0-beta.2 -->
+          <article
+            id="v0.1.0-beta.2"
+            data-release-status="shipped"
+            class="grid gap-8 py-12 sm:py-16 lg:grid-cols-12 lg:gap-12"
+          >
+            <div class="lg:col-span-4">
+              <div class="lg:sticky lg:top-[84px]">
+                <div class="flex flex-wrap items-center gap-2.5">
+                  <span class="v2-mono text-[1rem] font-medium text-[#eab308]">v0.1.0-beta.2</span>
+                  <span
+                    class="v2-mono inline-flex items-center rounded-[4px] border border-white/[0.1] bg-[#0e0e10] px-2 py-0.5 text-[0.75rem] text-[#a1a1aa]"
+                  >
+                    Shipped
+                  </span>
+                </div>
+
+                <p class="mt-2 text-[0.875rem] text-[#82828e]">Pre-release</p>
+
+                <div class="mt-5 flex flex-wrap gap-2">
+                  <a
+                    href="https://github.com/leonardobetti/malaka/releases/tag/v0.1.0-beta.2"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="v2-btn-ghost inline-flex items-center px-3 py-1.5 text-[0.8125rem] no-underline"
+                  >
+                    GitHub release
+                  </a>
+                  <a
+                    href="https://github.com/leonardobetti/malaka/releases/download/v0.1.0-beta.2/SHA256SUMS.txt"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="v2-btn-ghost v2-mono inline-flex items-center px-3 py-1.5 text-[0.75rem] no-underline"
+                  >
+                    SHA256SUMS.txt
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            <div class="lg:col-span-8">
+              <h2 class="v2-h3">Desktop app and terminal tool shipped together</h2>
+              <p class="v2-body mt-2.5 max-w-[64ch]">
+                Bundled <span class="v2-mono text-[#ededef]">malaka-desktop</span> and{' '}
+                <span class="v2-mono text-[#ededef]">malaka-cli</span> for macOS, Linux, and
+                Windows with checksum verification and compile-time offline checks.
+              </p>
+
+              <div class="mt-6 rounded-[6px] border border-white/[0.08] bg-[#0e0e10]">
+                <ul class="divide-y divide-white/[0.08] text-[0.9375rem] text-[#a1a1aa]">
+                  <li class="p-4 sm:px-5">
+                    <span class="font-medium text-[#ededef]">Prebuilt desktop apps:</span>{' '}
+                    Ready-to-run downloads for macOS (Apple Silicon and Intel), Linux (AppImage),
+                    and Windows.
+                  </li>
+                  <li class="p-4 sm:px-5">
+                    <span class="font-medium text-[#ededef]">Terminal app and commands:</span>{' '}
+                    One <span class="v2-mono text-[#ededef]">malaka-cli</span> binary with a
+                    full-screen terminal UI plus scriptable{' '}
                     <span class="v2-mono text-[#ededef]">lock</span>,{' '}
                     <span class="v2-mono text-[#ededef]">inspect</span>, and{' '}
-                    <span class="v2-mono text-[#ededef]">unlock</span> subcommands.
+                    <span class="v2-mono text-[#ededef]">unlock</span> commands.
                   </li>
                   <li class="p-4 sm:px-5">
-                    <span class="font-medium text-[#ededef]">Verified installation:</span>{' '}
-                    Shell installer verifies every download against{' '}
-                    <span class="v2-mono text-[#ededef]">SHA256SUMS.txt</span> and accepts{' '}
-                    <span class="v2-mono text-[#eab308]">--with-desktop</span> to install both
-                    binaries. Includes a Homebrew formula for macOS and Linux.
+                    <span class="font-medium text-[#ededef]">Homebrew and shell script:</span>{' '}
+                    Added a Homebrew formula for macOS and Linux alongside checksum-verified shell
+                    installs.
                   </li>
                   <li class="p-4 sm:px-5">
-                    <span class="font-medium text-[#ededef]">Offline enforcement:</span>{' '}
-                    CI enforces <span class="v2-mono text-[#ededef]">deny.toml</span> at compile
-                    time to block networking and TLS crates from entering the dependency graph.
+                    <span class="font-medium text-[#ededef]">No-network CI guard:</span>{' '}
+                    Builds now fail if any HTTP or TLS library enters the dependency tree.
                   </li>
                 </ul>
               </div>
@@ -261,7 +336,7 @@ const latinFontFaces = `
                   </span>
                 </div>
 
-                <p class="mt-2 text-[0.875rem] text-[#82828e]">Initial public beta</p>
+                <p class="mt-2 text-[0.875rem] text-[#82828e]">First public preview</p>
 
                 <div class="mt-5 flex flex-wrap gap-2">
                   <a
@@ -285,34 +360,34 @@ const latinFontFaces = `
             </div>
 
             <div class="lg:col-span-8">
-              <h2 class="v2-h3">Initial .mlk v1 wire format and security baseline</h2>
+              <h2 class="v2-h3">The .mlk file format and security baseline</h2>
               <p class="v2-body mt-2.5 max-w-[64ch]">
-                Established the standalone <span class="v2-mono text-[#ededef]">.mlk</span> v1
-                container format, memory-safety constraints, and public security documentation.
+                Defined how <span class="v2-mono text-[#ededef]">.mlk</span> files are structured,
+                locked down memory safety in Rust, and published the open security docs.
               </p>
 
               <div class="mt-6 rounded-[6px] border border-white/[0.08] bg-[#0e0e10]">
                 <ul class="divide-y divide-white/[0.08] text-[0.9375rem] text-[#a1a1aa]">
                   <li class="p-4 sm:px-5">
-                    <span class="font-medium text-[#ededef]">Streaming AEAD format:</span>{' '}
-                    Encrypts files in 64 KiB authenticated chunks with{' '}
-                    <span class="v2-mono text-[#ededef]">XChaCha20-Poly1305</span> and binds the
-                    56-byte header as AEAD AAD.
+                    <span class="font-medium text-[#ededef]">Chunked file encryption:</span>{' '}
+                    Locks files in 64 KiB pieces with{' '}
+                    <span class="v2-mono text-[#ededef]">XChaCha20-Poly1305</span> and seals the
+                    56-byte file label so any tampering breaks decryption.
                   </li>
                   <li class="p-4 sm:px-5">
-                    <span class="font-medium text-[#ededef]">Key derivation and metadata:</span>{' '}
-                    Derives keys with <span class="v2-mono text-[#ededef]">Argon2id</span> (64 MiB
-                    RAM) and encrypts the original filename and extension inside Chunk 0.
+                    <span class="font-medium text-[#ededef]">Hidden filenames:</span>{' '}
+                    Turns your passphrase into a key with{' '}
+                    <span class="v2-mono text-[#ededef]">Argon2id</span> (64 MiB RAM) and hides the
+                    original filename inside the encrypted file.
                   </li>
                   <li class="p-4 sm:px-5">
-                    <span class="font-medium text-[#ededef]">Memory hygiene:</span>{' '}
-                    Enables <span class="v2-mono text-[#ededef]">#![forbid(unsafe_code)]</span>{' '}
-                    across the Rust workspace and wraps key material in{' '}
-                    <span class="v2-mono text-[#ededef]">zeroize::Zeroizing</span> buffers.
+                    <span class="font-medium text-[#ededef]">Safe memory cleanup:</span>{' '}
+                    Blocks unsafe Rust code across core and CLI crates and wipes keys from RAM as
+                    soon as an operation finishes.
                   </li>
                   <li class="p-4 sm:px-5">
-                    <span class="font-medium text-[#ededef]">Published specification:</span>{' '}
-                    Documented the binary layout and threat model in{' '}
+                    <span class="font-medium text-[#ededef]">Open docs:</span>{' '}
+                    Published the file format and threat model in{' '}
                     <span class="v2-mono text-[#ededef]">SPEC.md</span> and{' '}
                     <span class="v2-mono text-[#ededef]">SECURITY.md</span>.
                   </li>
@@ -338,35 +413,33 @@ const latinFontFaces = `
                   </span>
                 </div>
 
-                <p class="mt-2 text-[0.875rem] text-[#82828e]">Forward-compatible roadmap</p>
+                <p class="mt-2 text-[0.875rem] text-[#82828e]">Planned next</p>
               </div>
             </div>
 
             <div class="lg:col-span-8">
-              <h2 class="v2-h3">Mobile apps and hardware unlock</h2>
+              <h2 class="v2-h3">Mobile apps and hardware keys</h2>
               <p class="v2-body mt-2.5 max-w-[64ch]">
-                The <span class="v2-mono text-[#ededef]">.mlk</span> v1 header already reserves
-                authentication mode bytes for hardware keys and device PINs so files locked today
-                remain compatible.
+                Files you lock today will still open in Release 2. The{' '}
+                <span class="v2-mono text-[#ededef]">.mlk</span> format already has room reserved
+                for hardware keys and device PINs.
               </p>
 
               <div class="mt-6 rounded-[6px] border border-white/[0.08] bg-[#0e0e10]">
                 <ul class="divide-y divide-white/[0.08] text-[0.9375rem] text-[#a1a1aa]">
                   <li class="p-4 sm:px-5">
-                    <span class="font-medium text-[#ededef]">Native iOS and Android apps:</span>{' '}
-                    Share <span class="v2-mono text-[#ededef]">malaka-core</span> via{' '}
-                    <span class="v2-mono text-[#ededef]">UniFFI</span> so files locked on desktop
-                    unlock on mobile.
+                    <span class="font-medium text-[#ededef]">iOS and Android apps:</span>{' '}
+                    Built on the same Rust core so files locked on your computer unlock on your
+                    phone.
                   </li>
                   <li class="p-4 sm:px-5">
-                    <span class="font-medium text-[#ededef]">USB FIDO2 hardware keys:</span>{' '}
-                    Unlock files with physical security keys using{' '}
-                    <span class="v2-mono text-[#ededef]">hmac-secret</span> (header{' '}
+                    <span class="font-medium text-[#ededef]">USB security keys:</span>{' '}
+                    Unlock files with a physical FIDO2 key instead of typing a passphrase (
                     <span class="v2-mono text-[#eab308]">auth_mode 0x02</span>).
                   </li>
                   <li class="p-4 sm:px-5">
-                    <span class="font-medium text-[#ededef]">Local device PIN:</span>{' '}
-                    Store PIN-backed unlock material in platform secure storage (header{' '}
+                    <span class="font-medium text-[#ededef]">Device PIN:</span>{' '}
+                    Unlock with a short local PIN backed by your device's secure chip (
                     <span class="v2-mono text-[#eab308]">auth_mode 0x03</span>).
                   </li>
                 </ul>

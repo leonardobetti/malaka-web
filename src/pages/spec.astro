@@ -12,9 +12,9 @@ import DownloadDialog from '../components/DownloadDialog.astro';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const canonicalUrl = 'https://leonardobetti.github.io/malaka/spec';
 const ogImageUrl = 'https://leonardobetti.github.io/malaka/og-image.png';
-const title = '.mlk Wire Format & Offline Header Inspector — Malaka';
+const title = 'How .mlk files work — Malaka';
 const description =
-  'Interactive 56-byte .mlk container specification explorer and local browser header inspector for Malaka. Inspect magic bytes, Argon2id parameters, salt, and XChaCha20-Poly1305 nonce prefix offline.';
+  'See how Malaka locks a file into a .mlk container, explore the 56-byte file header interactively, and check any .mlk file offline in your browser.';
 const licenseUrl = RELEASE.licenseUrl;
 
 const latinFontFaces = `
@@ -182,12 +182,12 @@ const hexRows = [0, 16, 32, 48].map((rowStart) => {
           <div class="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
             <div>
               <h1 class="v2-h2 sm:text-[2.5rem] sm:leading-[1.12]">
-                The <span class="v2-mono text-[#eab308]">.mlk</span> container format
+                How a <span class="v2-mono text-[#eab308]">.mlk</span> file works
               </h1>
               <p class="v2-lead mt-4 max-w-[60ch]">
-                Every locked file starts with a fixed 56-byte header bound as authenticated
-                associated data (AAD), followed by an encrypted metadata chunk and streaming 64 KiB{' '}
-                <span class="v2-mono text-[#ededef]">XChaCha20-Poly1305</span> payload chunks.
+                Every locked file has two parts: a 56-byte label at the front that tells Malaka how
+                to open it, followed by your hidden filename and encrypted file data split into
+                64 KiB pieces. Change a single byte anywhere and Malaka refuses to unlock it.
               </p>
             </div>
             <div class="flex flex-wrap items-center gap-2.5">
@@ -215,14 +215,13 @@ const hexRows = [0, 16, 32, 48].map((rowStart) => {
         <div class="mx-auto max-w-[1280px] px-5 sm:px-8">
           <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
             <div>
-              <h2 class="v2-h2">56-byte header and chunk map</h2>
+              <h2 class="v2-h2">Inside the 56-byte label and data</h2>
               <p class="v2-body mt-2 max-w-[62ch]">
-                Select or hover any segment below to highlight its exact bytes in the hex dump and
-                read its cryptographic role.
+                Click or hover any part below to highlight its exact bytes and see what it does.
               </p>
             </div>
             <span class="v2-mono text-[0.75rem] text-[#82828e]">
-              Little-endian · AEAD AAD = bytes <span class="text-[#eab308]">0x00..0x37</span>
+              Tamper-checked header · bytes <span class="text-[#eab308]">0x00..0x37</span>
             </span>
           </div>
 
@@ -230,9 +229,9 @@ const hexRows = [0, 16, 32, 48].map((rowStart) => {
           <div class="mt-8 rounded-[6px] border border-white/[0.08] bg-[#0e0e10] p-4 sm:p-5">
             <div class="flex items-center justify-between gap-4 pb-3">
               <span class="v2-mono text-[0.75rem] text-[#a1a1aa]">
-                Unencrypted header (<span class="text-[#eab308]">56 B</span>, authenticated as AAD)
+                Readable file label (<span class="text-[#eab308]">56 B</span>, sealed against tampering)
               </span>
-              <span class="v2-mono text-[0.75rem] text-[#82828e]">Offsets 0x00–0x37</span>
+              <span class="v2-mono text-[0.75rem] text-[#82828e]">Bytes 0x00–0x37</span>
             </div>
 
             <div
@@ -262,9 +261,9 @@ const hexRows = [0, 16, 32, 48].map((rowStart) => {
             <div class="mt-4 border-t border-white/[0.08] pt-4">
               <div class="flex items-center justify-between gap-4 pb-3">
                 <span class="v2-mono text-[0.75rem] text-[#a1a1aa]">
-                  Encrypted chunk stream (<span class="text-[#eab308]">XChaCha20-Poly1305</span>)
+                  Encrypted file data (<span class="text-[#eab308]">XChaCha20-Poly1305</span>)
                 </span>
-                <span class="v2-mono text-[0.75rem] text-[#82828e]">Offsets 0x38..EOF</span>
+                <span class="v2-mono text-[0.75rem] text-[#82828e]">Bytes 0x38 to end</span>
               </div>
               <div class="grid gap-2 sm:grid-cols-2">
                 <button
@@ -277,10 +276,10 @@ const hexRows = [0, 16, 32, 48].map((rowStart) => {
                   <div>
                     <span class="v2-mono block text-[0.6875rem] text-[#eab308]">Chunk 0</span>
                     <span class="mt-0.5 block text-[0.875rem] font-medium text-[#ededef]">
-                      Encrypted filename &amp; extension
+                      Hidden filename &amp; extension
                     </span>
                   </div>
-                  <span class="v2-mono shrink-0 text-[0.75rem] text-[#82828e]">AEAD + 16 B tag</span>
+                  <span class="v2-mono shrink-0 text-[0.75rem] text-[#82828e]">Encrypted + seal</span>
                 </button>
 
                 <button
@@ -293,11 +292,11 @@ const hexRows = [0, 16, 32, 48].map((rowStart) => {
                   <div>
                     <span class="v2-mono block text-[0.6875rem] text-[#eab308]">Chunks 1..N</span>
                     <span class="mt-0.5 block text-[0.875rem] font-medium text-[#ededef]">
-                      Streaming 64 KiB file payload
+                      Your encrypted file, 64 KiB at a time
                     </span>
                   </div>
                   <span class="v2-mono shrink-0 text-[0.75rem] text-[#82828e]">
-                    Index + final bit
+                    Order + end check
                   </span>
                 </button>
               </div>
@@ -380,9 +379,9 @@ const hexRows = [0, 16, 32, 48].map((rowStart) => {
                 <span class="v2-mono text-[#eab308]">0x38..EOF</span>
                 <span class="mx-2 text-white/20">|</span>
                 <span id="chunk-aad-note-text">
-                  Bytes <span class="v2-mono text-[#ededef]">0x00..0x37</span> are passed as AEAD
-                  associated data when authenticating Chunk 0 and payload chunks. Tampering with any
-                  header byte invalidates decryption.
+                  The 56-byte label (<span class="v2-mono text-[#ededef]">0x00..0x37</span>) is
+                  cryptographically sealed to every encrypted chunk. If anyone edits even one byte,
+                  Malaka detects it and refuses to unlock the file.
                 </span>
               </div>
             </div>
@@ -407,15 +406,15 @@ const hexRows = [0, 16, 32, 48].map((rowStart) => {
 
                 <h3 id="detail-title" class="v2-h3 mt-4 text-[1.25rem]">Magic bytes</h3>
                 <p id="detail-plain" class="v2-body mt-2.5">
-                  Identifies the file as a Malaka container so the app can reject unrelated files
-                  immediately before running Argon2id.
+                  A 4-byte tag ("MLK") that marks this as a Malaka file, so the app instantly
+                  rejects random files without wasting time trying to unlock them.
                 </p>
 
                 <div class="mt-5 border-t border-white/[0.08] pt-4">
                   <div class="v2-mono text-[0.75rem] text-[#82828e]">Technical detail</div>
                   <p id="detail-tech" class="mt-1.5 text-[0.875rem] leading-[1.6] text-[#a1a1aa]">
-                    Fixed 4-byte ASCII signature MLK\0 (4D 4C 4B 00). Bound into AEAD associated
-                    data along with the rest of the 56-byte header.
+                    Fixed ASCII signature MLK\0 (4D 4C 4B 00), sealed inside AEAD associated data
+                    with the rest of the 56-byte header.
                   </p>
                 </div>
 
@@ -454,16 +453,16 @@ const hexRows = [0, 16, 32, 48].map((rowStart) => {
         <div class="mx-auto max-w-[1280px] px-5 sm:px-8">
           <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div>
-              <h2 class="v2-h2">Offline binary header inspector</h2>
+              <h2 class="v2-h2">Check a .mlk file offline</h2>
               <p class="v2-body mt-2 max-w-[62ch]">
-                Drop any <span class="v2-mono text-[#eab308]">.mlk</span> file to verify its 56-byte
-                header using the browser File API and <span class="v2-mono text-[#ededef]">DataView</span>.
-                Runs 100% locally in your browser. Zero bytes leave your device.
+                Drop any <span class="v2-mono text-[#eab308]">.mlk</span> file to read its 56-byte
+                label right in your browser. Nothing is uploaded, and we never ask for your
+                passphrase.
               </p>
             </div>
             <div class="v2-mono inline-flex items-center gap-2 rounded-[4px] border border-[#10b981]/30 bg-[#10b981]/10 px-3 py-1.5 text-[0.75rem] text-[#10b981]">
               <span class="h-1.5 w-1.5 rounded-full bg-[#10b981]" aria-hidden="true"></span>
-              Local-only · Reads first 56 bytes
+              Runs locally · Reads first 56 bytes only
             </div>
           </div>
 
@@ -513,9 +512,8 @@ const hexRows = [0, 16, 32, 48].map((rowStart) => {
               </div>
 
               <p class="mt-3 text-[0.75rem] leading-[1.5] text-[#82828e]">
-                The sample button generates a real 56-byte v1 header in memory with fresh{' '}
-                <span class="v2-mono text-[#a1a1aa]">crypto.getRandomValues</span> salt and nonce
-                prefix bytes.
+                No file handy? The sample button builds a real 56-byte header in memory with fresh
+                random salt and nonce bytes.
               </p>
             </div>
 
@@ -721,9 +719,9 @@ const hexRows = [0, 16, 32, 48].map((rowStart) => {
           encoding: 'ASCII + NUL',
           title: 'Magic bytes',
           plain:
-            'Identifies the file as a Malaka container so the app can reject unrelated files immediately before running Argon2id.',
+            'A 4-byte tag ("MLK") that marks this as a Malaka file, so the app instantly rejects random files without wasting time trying to unlock them.',
           tech:
-            'Fixed 4-byte ASCII signature MLK\\0 (4D 4C 4B 00). Bound into AEAD associated data along with the rest of the 56-byte header.',
+            'Fixed ASCII signature MLK\\0 (4D 4C 4B 00), sealed inside AEAD associated data with the rest of the 56-byte header.',
           fields: [['Signature', '4D 4C 4B 00 ("MLK\\0")']],
         },
         {
@@ -733,7 +731,7 @@ const hexRows = [0, 16, 32, 48].map((rowStart) => {
           encoding: 'u8',
           title: 'Format version',
           plain:
-            'Declares which wire-format revision created the file so future versions remain backward compatible.',
+            'Records which version of the .mlk layout created this file, so future releases of Malaka can still open files you lock today.',
           tech:
             'Unsigned 8-bit integer. Release 1 writes 0x01. Readers reject unknown version bytes before attempting key derivation.',
           fields: [['v1 (current)', '0x01']],
@@ -743,11 +741,11 @@ const hexRows = [0, 16, 32, 48].map((rowStart) => {
           offset: '0x05 · 1 byte',
           shortRange: '0x05 · 1 B',
           encoding: 'u8 enum',
-          title: 'Authentication mode',
+          title: 'Unlock method',
           plain:
-            'Tells Malaka how the unlock key is derived. Release 1 supports passphrase mode; hardware key and local PIN identifiers are reserved for Release 2.',
+            'Says how the file unlocks. Today it uses your passphrase; slots for USB security keys and local device PINs are already reserved for Release 2.',
           tech:
-            'Single-byte discriminator authenticated in AAD so an attacker cannot downgrade or swap unlock modes.',
+            'Single-byte discriminator sealed in AEAD associated data so an attacker cannot swap or downgrade unlock modes.',
           fields: [
             ['0x01', 'Passphrase (Argon2id)'],
             ['0x02', 'FIDO2 hardware key (reserved)'],
@@ -759,9 +757,9 @@ const hexRows = [0, 16, 32, 48].map((rowStart) => {
           offset: '0x06..0x07 · 2 bytes',
           shortRange: '0x06..0x07 · 2 B',
           encoding: '2 × u8',
-          title: 'KDF & Cipher IDs',
+          title: 'Crypto algorithms',
           plain:
-            'Explicitly names the key derivation function and authenticated cipher used to lock this container.',
+            'Names the exact math used to turn your passphrase into a key (Argon2id) and lock the file (XChaCha20-Poly1305).',
           tech:
             'Byte 0x06 selects the KDF (0x01 = Argon2id v1.3). Byte 0x07 selects the AEAD cipher (0x01 = XChaCha20-Poly1305).',
           fields: [
@@ -774,11 +772,11 @@ const hexRows = [0, 16, 32, 48].map((rowStart) => {
           offset: '0x08..0x17 · 16 bytes',
           shortRange: '0x08..0x17 · 16 B',
           encoding: '4 × u32 LE',
-          title: 'KDF & chunk parameters',
+          title: 'Key strength & piece size',
           plain:
-            'Stores the exact Argon2id work factors and streaming chunk size inside the file so older containers still unlock if defaults harden later.',
+            'Saves how much memory and work it takes to check a passphrase (slowing down brute-force guessing) plus the 64 KiB piece size, so old files still open even if defaults get stronger later.',
           tech:
-            'Four little-endian 32-bit unsigned integers. Default v1 parameters allocate 64 MiB of RAM across 3 passes and 4 lanes, with 64 KiB plaintext chunks.',
+            'Four little-endian 32-bit unsigned integers: 64 MiB RAM, 3 passes, 4 lanes, and 64 KiB plaintext chunks.',
           fields: [
             ['0x08..0x0B m_cost', '65536 KiB (64 MiB)'],
             ['0x0C..0x0F t_cost', '3 iterations'],
@@ -790,65 +788,65 @@ const hexRows = [0, 16, 32, 48].map((rowStart) => {
           id: 'salt',
           offset: '0x18..0x27 · 16 bytes',
           shortRange: '0x18..0x27 · 16 B',
-          encoding: '128-bit CSPRNG',
-          title: 'Per-file salt',
+          encoding: '128-bit random',
+          title: 'Random salt',
           plain:
-            'Random per-file salt mixed with your passphrase in Argon2id so locking the same file twice produces completely different keys and ciphertexts.',
+            'A fresh random number mixed with your passphrase for every file. Even if you lock the same file twice with the same passphrase, the two .mlk files look completely different.',
           tech:
-            '16 bytes drawn from the OS cryptographic RNG (getrandom). Prevents precomputed rainbow tables and cross-file key reuse.',
+            '16 bytes from the OS cryptographic RNG (getrandom). Stops precomputed lookup tables and key reuse across files.',
           fields: [['Length', '16 bytes (128 bits)']],
         },
         {
           id: 'nonce',
           offset: '0x28..0x37 · 16 bytes',
           shortRange: '0x28..0x37 · 16 B',
-          encoding: '128-bit CSPRNG',
-          title: 'Per-file nonce prefix',
+          encoding: '128-bit random',
+          title: 'Random nonce prefix',
           plain:
-            'Random 16-byte prefix combined with each chunk index to form a unique 192-bit XChaCha20-Poly1305 nonce for every chunk.',
+            'A random starting value combined with each piece number so every 64 KiB block gets its own one-time encryption number.',
           tech:
-            '16 bytes from the OS CSPRNG. Each chunk derives its 24-byte nonce from this prefix plus an 8-byte little-endian chunk counter and final-chunk flag.',
+            '16 bytes from the OS CSPRNG. Each chunk builds a 24-byte XChaCha20-Poly1305 nonce from this prefix plus an 8-byte chunk counter and final-chunk flag.',
           fields: [
             ['Prefix length', '16 bytes (128 bits)'],
-            ['Full AEAD nonce', '24 bytes (192 bits)'],
+            ['Full chunk nonce', '24 bytes (192 bits)'],
           ],
         },
         {
           id: 'chunk0',
           offset: '0x38.. · Chunk 0',
-          shortRange: 'Chunk 0 · Metadata',
-          encoding: 'AEAD + 16 B tag',
-          title: 'Encrypted filename & extension',
+          shortRange: 'Chunk 0 · Filename',
+          encoding: 'Encrypted + 16 B seal',
+          title: 'Hidden filename & extension',
           plain:
-            'Hides the original filename and file extension inside the first encrypted chunk so cloud storage only sees the .mlk container name.',
+            'Locks your original filename and extension inside the first encrypted block. Cloud drives only see the outer .mlk name, never whether it is a passport scan or a spreadsheet.',
           tech:
-            'Encrypted with XChaCha20-Poly1305 using chunk index 0 and the full 56-byte header as AAD. Ends with a 16-byte Poly1305 authentication tag.',
+            'Encrypted with XChaCha20-Poly1305 at chunk index 0 using the full 56-byte header as AAD, followed by a 16-byte Poly1305 tag.',
           isChunk: true,
           chunkNote:
-            'Chunk 0 starts at byte 0x38 and authenticates the entire 56-byte header above as AAD, protecting the encrypted filename and header together.',
+            'Chunk 0 starts at byte 0x38 and seals the entire 56-byte label above. It hides your real filename and catches any tampering.',
           fields: [
-            ['Plaintext', 'Original filename & extension'],
-            ['Auth tag', '16 bytes (Poly1305)'],
-            ['AAD', 'Full 56-byte header (0x00..0x37)'],
+            ['Contents', 'Original filename & extension'],
+            ['Tamper seal', '16 bytes (Poly1305)'],
+            ['Sealed label', 'Full 56-byte header (0x00..0x37)'],
           ],
         },
         {
           id: 'chunks',
           offset: 'Chunks 1..N',
-          shortRange: 'Chunks 1..N · Payload',
-          encoding: '64 KiB + 16 B tag',
-          title: 'Streaming payload chunks',
+          shortRange: 'Chunks 1..N · File data',
+          encoding: '64 KiB + 16 B seal',
+          title: 'Encrypted file pieces',
           plain:
-            'Splits the file into 64 KiB authenticated chunks so multi-gigabyte files lock and unlock with constant low memory.',
+            'Splits your file into 64 KiB pieces and locks each one in order. That lets Malaka handle multi-gigabyte files with very little RAM, and stops anyone from cutting off the end or shuffling pieces around.',
           tech:
-            'Each chunk uses a unique 192-bit nonce encoding its sequential chunk index and a final-chunk bit, preventing chunk reordering, deletion, or truncation.',
+            'Each chunk uses a unique 192-bit nonce encoding its sequential index and a final-chunk bit, plus a 16-byte Poly1305 tag.',
           isChunk: true,
           chunkNote:
-            'Chunks 1..N stream after Chunk 0. Each chunk binds the 56-byte header AAD, its chunk index, and a final-chunk bit to defeat truncation or reordering.',
+            'Chunks 1..N follow Chunk 0. Each piece is numbered and marks the final piece so nobody can reorder, delete, or cut off part of the file.',
           fields: [
-            ['Chunk size', '65536 bytes (64 KiB) plaintext'],
-            ['Per-chunk overhead', '16-byte Poly1305 tag'],
-            ['Stream integrity', 'Chunk index + final-chunk bit'],
+            ['Piece size', '65536 bytes (64 KiB)'],
+            ['Tamper seal', '16-byte Poly1305 tag per piece'],
+            ['Order check', 'Piece index + final-piece marker'],
           ],
         },
       ];
@@ -903,7 +901,7 @@ const hexRows = [0, 16, 32, 48].map((rowStart) => {
         if (chunkAadNoteText) {
           chunkAadNoteText.textContent =
             entry.chunkNote ??
-            'Bytes 0x00..0x37 are passed as AEAD associated data when authenticating Chunk 0 and payload chunks. Tampering with any header byte invalidates decryption.';
+            'The 56-byte label (0x00..0x37) is cryptographically sealed to every encrypted chunk. If anyone edits even one byte, Malaka detects it and refuses to unlock the file.';
         }
 
         if (detailOffset) detailOffset.textContent = entry.offset;

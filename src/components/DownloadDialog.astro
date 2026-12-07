@@ -184,22 +184,6 @@ import { RELEASE } from '../config/release';
           {RELEASE.commands.homebrew}
         </code>
       </div>
-
-      <div class="rounded-[4px] border border-hairline bg-canvas p-3.5">
-        <div class="flex items-center justify-between text-[length:var(--text-sm)] text-ink-muted">
-          <span>Build from source (mise + Cargo)</span>
-          <button
-            type="button"
-            data-copy={RELEASE.commands.source}
-            class="copy-btn cursor-pointer font-mono text-accent hover:text-accent-hover"
-          >
-            Copy
-          </button>
-        </div>
-        <code class="mt-2 block overflow-x-auto font-mono text-[length:var(--text-sm)] text-ink-secondary">
-          {RELEASE.commands.source}
-        </code>
-      </div>
     </div>
 
     <!-- Integrity & Beta Honesty Footer -->
