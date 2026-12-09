@@ -23,7 +23,7 @@ import { RELEASE } from '../config/release';
 
   <!-- Platform Tabs -->
   <div class="px-5 pt-4">
-    <div class="grid grid-cols-4 gap-1 rounded-[4px] border border-hairline bg-canvas p-1 text-[length:var(--text-sm)]">
+    <div class="grid grid-cols-5 gap-1 rounded-[4px] border border-hairline bg-canvas p-1 text-[0.75rem] sm:text-[length:var(--text-sm)]">
       <button
         type="button"
         data-dl-tab="macos"
@@ -44,6 +44,13 @@ import { RELEASE } from '../config/release';
         class="dl-tab cursor-pointer rounded-[3px] py-1.5 font-medium text-ink-muted transition-colors duration-150 hover:text-ink"
       >
         Windows
+      </button>
+      <button
+        type="button"
+        data-dl-tab="android"
+        class="dl-tab cursor-pointer rounded-[3px] py-1.5 font-medium text-ink-muted transition-colors duration-150 hover:text-ink"
+      >
+        Android
       </button>
       <button
         type="button"
@@ -78,6 +85,15 @@ import { RELEASE } from '../config/release';
         </div>
         <span class="font-mono text-[length:var(--text-sm)] text-ink-secondary">Download &darr;</span>
       </a>
+
+      <div class="rounded-[4px] border border-hairline bg-canvas p-3.5 text-[length:var(--text-sm)] leading-relaxed text-ink-secondary">
+        <span class="font-medium text-ink">Unsigned macOS app.</span> Malaka is not signed with an
+        Apple Developer certificate, so macOS blocks it on first launch. Open Malaka once and
+        dismiss the warning, then open{' '}
+        <span class="font-medium text-ink">System Settings &rarr; Privacy &amp; Security</span>,
+        scroll to <span class="font-medium text-ink">Security</span>, and click{' '}
+        <span class="font-medium text-ink">Open Anyway</span>.
+      </div>
 
       <div class="rounded-[4px] border border-hairline bg-canvas p-3.5">
         <div class="flex items-center justify-between text-[length:var(--text-sm)] text-ink-muted">
@@ -151,6 +167,45 @@ import { RELEASE } from '../config/release';
       </p>
     </div>
 
+    <!-- Android -->
+    <div data-dl-panel="android" class="dl-panel hidden space-y-3">
+      <a
+        href={RELEASE.downloads.androidArm64.url}
+        class="flex items-center justify-between rounded-[4px] border border-accent/55 bg-accent/10 px-4 py-3.5 transition-colors duration-150 hover:bg-accent/18"
+      >
+        <div>
+          <div class="text-[length:var(--text-body)] font-medium text-ink">
+            {RELEASE.downloads.androidArm64.label}
+          </div>
+          <div class="font-mono text-[length:var(--text-sm)] text-ink-secondary">
+            {RELEASE.downloads.androidArm64.arch}
+          </div>
+        </div>
+        <span class="font-mono text-[length:var(--text-sm)] text-accent">Download &darr;</span>
+      </a>
+
+      <a
+        href={RELEASE.downloads.androidUniversal.url}
+        class="flex items-center justify-between rounded-[4px] border border-hairline bg-canvas px-4 py-3.5 transition-colors duration-150 hover:border-hairline-strong"
+      >
+        <div>
+          <div class="text-[length:var(--text-body)] font-medium text-ink">
+            {RELEASE.downloads.androidUniversal.label}
+          </div>
+          <div class="font-mono text-[length:var(--text-sm)] text-ink-secondary">
+            {RELEASE.downloads.androidUniversal.arch}
+          </div>
+        </div>
+        <span class="font-mono text-[length:var(--text-sm)] text-ink-secondary">Download &darr;</span>
+      </a>
+
+      <p class="text-[length:var(--text-sm)] leading-relaxed text-ink-secondary">
+        Open the downloaded <span class="font-mono text-ink">.apk</span> file to install and allow{' '}
+        <span class="font-medium text-ink">Install unknown apps</span> if prompted. Release builds
+        strip <span class="font-mono text-ink">INTERNET</span> permission and run fully offline.
+      </p>
+    </div>
+
     <!-- CLI / Script -->
     <div data-dl-panel="cli" class="dl-panel hidden space-y-3">
       <div class="rounded-[4px] border border-hairline bg-canvas p-3.5">
@@ -215,10 +270,11 @@ import { RELEASE } from '../config/release';
 </dialog>
 
 <script>
-  type Platform = 'macos' | 'linux' | 'windows' | 'cli';
+  type Platform = 'macos' | 'linux' | 'windows' | 'android' | 'cli';
 
   function detectOS(): Platform {
     const ua = navigator.userAgent.toLowerCase();
+    if (ua.includes('android')) return 'android';
     if (ua.includes('mac os') || ua.includes('macintosh')) return 'macos';
     if (ua.includes('windows')) return 'windows';
     if (ua.includes('linux')) return 'linux';
@@ -229,6 +285,7 @@ import { RELEASE } from '../config/release';
     macos: 'Download for macOS',
     linux: 'Download for Linux',
     windows: 'Download for Windows',
+    android: 'Download for Android',
     cli: 'Download Malaka',
   };
 

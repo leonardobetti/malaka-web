@@ -155,9 +155,9 @@ const latinFontFaces = `
 
       <section class="border-t border-white/[0.08]">
         <div class="mx-auto max-w-[1280px] divide-y divide-white/[0.08] px-5 sm:px-8">
-          <!-- v0.1.0 -->
+          <!-- v0.2.0 -->
           <article
-            id="v0.1.0"
+            id="v0.2.0"
             data-release-status="shipped"
             class="grid gap-8 py-12 sm:py-16 lg:grid-cols-12 lg:gap-12"
           >
@@ -188,6 +188,93 @@ const latinFontFaces = `
                   </a>
                   <a
                     href={RELEASE.checksumsUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="v2-btn-ghost v2-mono inline-flex items-center px-3 py-1.5 text-[0.75rem] no-underline"
+                  >
+                    SHA256SUMS.txt
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            <div class="lg:col-span-8">
+              <h2 class="v2-h3">Offline Android app on the Rust core</h2>
+              <p class="v2-body mt-2.5 max-w-[64ch]">
+                Malaka now runs on Android using the same Rust engine as desktop and CLI. Files
+                locked on your computer unlock on your phone with zero network access.
+              </p>
+
+              <div class="mt-6 rounded-[6px] border border-white/[0.08] bg-[#0e0e10]">
+                <ul class="divide-y divide-white/[0.08] text-[0.9375rem] text-[#a1a1aa]">
+                  <li class="p-4 sm:px-5">
+                    <span class="font-medium text-[#ededef]">Native Android app.</span>{' '}
+                    Built with Expo, Kotlin, and{' '}
+                    <span class="v2-mono text-[#ededef]">malaka-core</span> through UniFFI. You can
+                    encrypt and decrypt single <span class="v2-mono text-[#ededef]">.mlk</span>{' '}
+                    files, inspect the 56-byte header without a passphrase, and open files from
+                    other apps with Open with Malaka.
+                  </li>
+                  <li class="p-4 sm:px-5">
+                    <span class="font-medium text-[#ededef]">Offline security checks.</span>{' '}
+                    Release APKs strip{' '}
+                    <span class="v2-mono text-[#ededef]">android.permission.INTERNET</span> and{' '}
+                    <span class="v2-mono text-[#ededef]">SYSTEM_ALERT_WINDOW</span> during the
+                    build. The app enables <span class="v2-mono text-[#ededef]">FLAG_SECURE</span>{' '}
+                    to block screenshots, disables keyboard autofill on passphrase fields, and ships
+                    16 KB page-aligned native libraries.
+                  </li>
+                  <li class="p-4 sm:px-5">
+                    <span class="font-medium text-[#ededef]">Local file storage and export.</span>{' '}
+                    Outputs save to <span class="v2-mono text-[#ededef]">Downloads/Malaka/</span>{' '}
+                    through Android MediaStore, with system share export and optional folder picks.
+                    Temporary cache files wipe after each run, and desktop folder archives show a
+                    notice to open them on desktop or CLI.
+                  </li>
+                  <li class="p-4 sm:px-5">
+                    <span class="font-medium text-[#ededef]">Smaller per-ABI downloads.</span>{' '}
+                    GitHub Releases include{' '}
+                    <span class="v2-mono text-[#ededef]">Malaka-v0.2.0-android-arm64-v8a.apk</span>{' '}
+                    at about 20 MB for modern phones and{' '}
+                    <span class="v2-mono text-[#ededef]">Malaka-v0.2.0-android-universal.apk</span>{' '}
+                    for older devices and emulators, both verified in{' '}
+                    <span class="v2-mono text-[#ededef]">SHA256SUMS.txt</span>.
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </article>
+
+          <!-- v0.1.0 -->
+          <article
+            id="v0.1.0"
+            data-release-status="shipped"
+            class="grid gap-8 py-12 sm:py-16 lg:grid-cols-12 lg:gap-12"
+          >
+            <div class="lg:col-span-4">
+              <div class="lg:sticky lg:top-[84px]">
+                <div class="flex flex-wrap items-center gap-2.5">
+                  <span class="v2-mono text-[1rem] font-medium text-[#eab308]">v0.1.0</span>
+                  <span
+                    class="v2-mono inline-flex items-center rounded-[4px] border border-white/[0.1] bg-[#0e0e10] px-2 py-0.5 text-[0.75rem] text-[#a1a1aa]"
+                  >
+                    Shipped
+                  </span>
+                </div>
+
+                <p class="mt-2 text-[0.875rem] text-[#82828e]">Desktop and CLI</p>
+
+                <div class="mt-5 flex flex-wrap gap-2">
+                  <a
+                    href="https://github.com/leonardobetti/malaka/releases/tag/v0.1.0"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="v2-btn-ghost inline-flex items-center px-3 py-1.5 text-[0.8125rem] no-underline"
+                  >
+                    GitHub release
+                  </a>
+                  <a
+                    href="https://github.com/leonardobetti/malaka/releases/download/v0.1.0/SHA256SUMS.txt"
                     target="_blank"
                     rel="noopener noreferrer"
                     class="v2-btn-ghost v2-mono inline-flex items-center px-3 py-1.5 text-[0.75rem] no-underline"
@@ -428,9 +515,10 @@ const latinFontFaces = `
               <div class="mt-6 rounded-[6px] border border-white/[0.08] bg-[#0e0e10]">
                 <ul class="divide-y divide-white/[0.08] text-[0.9375rem] text-[#a1a1aa]">
                   <li class="p-4 sm:px-5">
-                    <span class="font-medium text-[#ededef]">iOS and Android apps:</span>{' '}
-                    Built on the same Rust core so files locked on your computer unlock on your
-                    phone.
+                    <span class="font-medium text-[#ededef]">iOS app.</span>{' '}
+                    Built on the same Rust core through UniFFI so files locked on your computer
+                    unlock on iPhone and iPad, matching the Android app shipped in{' '}
+                    <span class="v2-mono text-[#ededef]">v0.2.0</span>.
                   </li>
                   <li class="p-4 sm:px-5">
                     <span class="font-medium text-[#ededef]">USB security keys:</span>{' '}
